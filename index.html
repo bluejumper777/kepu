@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="噗噗科普">
+<meta name="theme-color" content="#2D2250">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="给小朋友的科普动画：跟着噗噗钻进肚子里，看看屎粑粑为什么是臭的。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>屎粑粑为什么是臭的？—— 小朋友科普动画</title>
+<style>
+:root{--ink:#4A2C12;--font:"Arial Rounded MT Bold","Segoe UI","YouYuan","幼圆","Microsoft YaHei UI","Microsoft YaHei","微软雅黑","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Noto Sans SC",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:#2D2250 radial-gradient(rgba(255,255,255,.08) 2px,transparent 2.5px) 0 0/30px 30px;font-family:var(--font);color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+button{font-family:inherit;color:inherit}
+button,.host,.fcard,.card{touch-action:manipulation}
+/* 平板竖着拿时的小提示 */
+#rotateHint{display:none;position:fixed;left:0;right:0;top:14px;text-align:center;z-index:100;pointer-events:none}
+#rotateHint span{display:inline-block;background:rgba(255,255,255,.94);color:#4A2C12;border-radius:22px;padding:8px 20px;font-size:17px;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+@media (orientation:portrait) and (pointer:coarse){#rotateHint{display:block}}
+/* 预览模式（脚本不运行）时的说明页 */
+.nojs{position:fixed;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:20px;background:#FFE7A3;z-index:200}
+.nojs-card{max-width:620px;background:#fff;border-radius:28px;padding:28px 30px;box-shadow:0 10px 30px rgba(0,0,0,.2);text-align:center;font-size:19px;line-height:1.7;color:#4A2C12}
+.nojs-card h2{margin:8px 0 12px;font-size:26px;color:#E2561E}
+.nojs-card p{margin:8px 0;text-align:left}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;transform-origin:50% 50%;overflow:hidden;border-radius:22px;background:#FFF8E7;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.abs{position:absolute}
+.fill{position:absolute;left:0;top:0;width:100%;height:100%}
+[data-svg]>svg{width:100%;height:100%;display:block;overflow:visible}
+
+/* ---------- 幕 ---------- */
+.scene{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;opacity:0;visibility:hidden;transform:scale(.94);transition:opacity .55s ease,transform .7s ease,visibility 0s linear .7s}
+.scene.active{opacity:1;visibility:visible;transform:none;transition:opacity .55s ease,transform .7s ease,visibility 0s}
+.scene.leaving{transform:scale(1.25);transform-origin:var(--zx,50%) var(--zy,50%)}
+.scene>svg.art{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible}
+
+/* ---------- 步骤出现/消失 ---------- */
+[data-in]{opacity:0;transition:opacity .45s ease,transform .75s cubic-bezier(.34,1.56,.64,1)}
+[data-in].pop{transform:scale(.2)}
+[data-in].up{transform:translateY(80px)}
+[data-in].dn{transform:translateY(-80px)}
+[data-in].lft{transform:translateX(-160px)}
+[data-in].rgt{transform:translateX(160px)}
+svg [data-in]{transform-box:fill-box;transform-origin:center}
+.st-1 [data-in="1"],.st-2 [data-in="2"],.st-3 [data-in="3"],.st-4 [data-in="4"],.st-5 [data-in="5"],.st-6 [data-in="6"],.st-7 [data-in="7"],.st-8 [data-in="8"]{opacity:1;transform:none}
+[data-out]{transition:opacity .45s ease,transform .6s ease}
+.st-2 [data-out="2"],.st-3 [data-out="3"],.st-4 [data-out="4"],.st-5 [data-out="5"],.st-6 [data-out="6"],.st-7 [data-out="7"],.st-8 [data-out="8"]{opacity:0!important;transform:scale(.4)!important;pointer-events:none}
+
+/* ---------- 通用动画 ---------- */
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes bobS{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes squish{0%,100%{transform:scale(1,1)}50%{transform:scale(1.04,.96)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes talk{from{transform:scaleY(1)}to{transform:scaleY(.35)}}
+@keyframes wave{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-26deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes wobble{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+@keyframes stinkUp{0%{opacity:0;transform:translateY(24px)}30%{opacity:.95}100%{opacity:0;transform:translateY(-46px)}}
+@keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(.35)}}
+@keyframes hop{0%,60%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-18px) rotate(-4deg)}}
+@keyframes squash{0%{transform:scale(1)}30%{transform:scale(1.18,.78)}60%{transform:scale(.9,1.12)}100%{transform:scale(1)}}
+@keyframes chew{from{transform:scaleY(1)}to{transform:scaleY(.2)}}
+@keyframes dash{to{stroke-dashoffset:-52}}
+@keyframes flash{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes drift{0%,100%{transform:translateX(0)}50%{transform:translateX(30px)}}
+@keyframes orbit{0%{transform:translate(170px,0)}12.5%{transform:translate(120px,-62px)}25%{transform:translate(0,-88px)}37.5%{transform:translate(-120px,-62px)}50%{transform:translate(-170px,0)}62.5%{transform:translate(-120px,62px)}75%{transform:translate(0,88px)}87.5%{transform:translate(120px,62px)}100%{transform:translate(170px,0)}}
+.bob{animation:bob 2.4s ease-in-out infinite}
+.bobS{animation:bobS 2s ease-in-out infinite}
+.wob{animation:wobble 2.2s ease-in-out infinite}
+
+/* ---------- 角色：噗噗 ---------- */
+.poop .p-body{transform-origin:100px 192px;animation:squish 1.6s ease-in-out infinite}
+.poop .p-eye{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+.poop .p-mouth{transform-box:fill-box;transform-origin:50% 15%}
+.poop .p-arm-r{transform-origin:168px 150px;animation:wave 1.3s ease-in-out infinite}
+.poop .p-sweat{opacity:0;transition:opacity .4s}
+.talking .host .p-mouth{animation:talk .2s ease-in-out infinite alternate}
+.host{cursor:pointer}
+.host>svg{transform-origin:50% 92%}
+.host.squish>svg{animation:squash .5s ease}
+.stink path{fill:none;stroke:#8DC63F;stroke-width:7;stroke-linecap:round;opacity:0;animation:stinkUp 2.2s ease-in-out infinite}
+.stink path:nth-child(2){animation-delay:.7s}
+.stink path:nth-child(3){animation-delay:1.4s}
+.flysvg .wing{transform-box:fill-box;transform-origin:50% 100%;animation:flap .07s linear infinite alternate}
+.bug .b-mouth{transform-box:fill-box;transform-origin:center}
+
+/* ---------- 顶部栏 ---------- */
+#topbar{position:absolute;left:0;top:0;width:1280px;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:50;transition:opacity .4s}
+#chapter{background:rgba(255,255,255,.92);border-radius:30px;padding:7px 20px;font-size:22px;font-weight:bold;box-shadow:0 3px 0 rgba(0,0,0,.12);white-space:nowrap;min-width:250px;text-align:center}
+#dots{display:flex;gap:6px}
+#dots button{width:40px;height:40px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.6);font-size:19px;cursor:pointer;padding:0;line-height:1;transition:transform .2s,background .2s;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+#dots button.done{background:#FFE7A8}
+#dots button.cur{background:#FFD23F;transform:scale(1.2);box-shadow:0 0 0 3px #FF8A3D}
+#tools{display:flex;gap:8px}
+.tbtn{height:44px;min-width:44px;border-radius:22px;border:none;background:rgba(255,255,255,.92);font-size:19px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.15);padding:0 11px;font-weight:bold;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.tbtn.off{opacity:.45}
+.tbtn.off .ico{filter:grayscale(1)}
+.tbtn svg{width:22px;height:22px}
+.oncover #topbar,.oncover #subbar{opacity:0;visibility:hidden}
+
+/* ---------- 字幕栏 ---------- */
+#subbar{position:absolute;left:24px;top:592px;width:1232px;height:118px;background:rgba(255,255,255,.96);border-radius:26px;border:4px solid #FFD98A;box-shadow:0 6px 0 rgba(0,0,0,.12),0 12px 30px rgba(0,0,0,.15);display:flex;align-items:center;padding:0 14px 0 10px;gap:14px;z-index:50;transition:opacity .4s}
+#avatar{width:96px;height:96px;flex:none;border-radius:50%;background:#FFF1C9;overflow:hidden;position:relative}
+#avatar .host{position:absolute;left:5px;top:8px;width:86px;height:90px}
+#subtext{flex:1;font-size:30px;line-height:1.42;font-weight:bold;letter-spacing:1px}
+#subtext .ch{opacity:0;transition:opacity .1s}
+#subtext .ch.on{opacity:1}
+#subtext b{color:#E2561E}
+#navs{display:flex;gap:10px;flex:none;align-items:center}
+.nav{border-radius:50%;border:none;cursor:pointer;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.2);font-weight:bold;display:grid;place-items:center;padding:0}
+#prev{background:#B9A6E8;width:58px;height:58px;font-size:24px}
+#next{background:#FF8A3D;width:84px;height:84px;font-size:36px}
+#next.ready{animation:pulse 1s ease-in-out infinite;background:#FF6A1A}
+.nav:active{box-shadow:0 2px 0 rgba(0,0,0,.2)}
+
+/* ---------- 通用部件 ---------- */
+.bubble{background:#fff;border:4px solid var(--ink);border-radius:26px;padding:8px 22px;font-size:34px;font-weight:bold;white-space:nowrap;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.bubble.red{color:#E53935}
+.pill{display:inline-block;border-radius:30px;padding:6px 18px;font-weight:bold;color:#fff;white-space:nowrap}
+.big-btn{border:none;border-radius:50px;background:#FF8A3D;color:#fff;font-size:40px;font-weight:bold;padding:16px 54px;cursor:pointer;box-shadow:0 8px 0 #C95A14,0 14px 30px rgba(0,0,0,.2);animation:pulse 1.4s ease-in-out infinite}
+.big-btn:active{box-shadow:0 3px 0 #C95A14}
+.fx{position:absolute;pointer-events:none;z-index:30}
+.fx>svg{width:100%;height:100%;display:block;overflow:visible}
+.confetto{width:14px;height:20px;border-radius:3px}
+.puff{width:80px;height:66px}
+
+/* ---------- 封面 ---------- */
+#cover{background:radial-gradient(circle at 50% 55%,#FFF3B0 0%,#FFD45C 55%,#FFB830 100%)}
+#rays{transform-origin:640px 400px;animation:spin 80s linear infinite}
+.cloud{animation:drift 9s ease-in-out infinite}
+.title{position:absolute;left:0;top:52px;width:1280px;margin:0;text-align:center;font-size:80px;letter-spacing:4px;color:#7A3E12;text-shadow:0 5px 0 #fff,4px 0 0 #fff,-4px 0 0 #fff,0 -4px 0 #fff,3px 3px 0 #fff,-3px -3px 0 #fff,3px -3px 0 #fff,-3px 3px 0 #fff,0 12px 0 rgba(122,62,18,.18)}
+.title span{display:inline-block;animation:hop 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*.12s)}
+.title span.hl{color:#2E9E3E}
+.cover-sub{position:absolute;left:0;top:172px;width:1280px;margin:0;text-align:center;font-size:30px;font-weight:bold;color:#8A4B16}
+.cover-hero{left:510px;top:250px;width:260px;height:273px}
+.cover-hero .stink{position:absolute;left:70px;top:-80px;width:120px;height:90px}
+.fly-orbit{position:absolute;left:105px;top:110px;width:50px;height:42px;animation:orbit 3.6s linear infinite}
+.fly-orbit.o2{animation-duration:4.6s;animation-direction:reverse;animation-delay:-1.5s}
+.tap-hint{position:absolute;left:800px;top:350px;font-size:28px;font-weight:bold;color:#7A3E12;background:#fff;border-radius:20px;padding:6px 16px;box-shadow:0 4px 0 rgba(0,0,0,.12);animation:wobble 1.6s ease-in-out infinite}
+.tap-hint::before{content:"";position:absolute;left:-16px;top:16px;border:9px solid transparent;border-right:10px solid #fff}
+.start-wrap{position:absolute;left:0;top:556px;width:1280px;text-align:center}
+.cover-tip{position:absolute;left:0;bottom:22px;width:1280px;text-align:center;font-size:20px;color:#8A4B16;opacity:.85}
+.cover-tip .tip-touch{display:none}
+.share-link{position:absolute;right:24px;top:22px;font-size:20px;font-weight:bold;color:#7A3E12;background:rgba(255,255,255,.88);border-radius:22px;padding:8px 18px;text-decoration:none;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+@media (pointer:coarse){.share-link{display:none}}
+@media (pointer:coarse){.cover-tip .tip-kb{display:none}.cover-tip .tip-touch{display:inline}}
+
+/* ---------- 第1幕：我是噗噗 ---------- */
+#sc-intro{background:linear-gradient(#BDE7FF,#EAF8FF 75%)}
+#sc-intro .tilt{transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+#sc-intro.st-3 .tilt{transform:rotate(-8deg) scale(.94)}
+#sc-intro.st-3 .p-sweat{opacity:1}
+#sc-intro.st-4 .tilt{transform:none}
+#sc-intro.st-4 .p-sweat{opacity:0}
+.qmark{font-size:90px;font-weight:bold;color:#FF8A3D;text-shadow:0 5px 0 #fff,0 8px 0 rgba(0,0,0,.1)}
+
+/* ---------- 第2幕：食物大冒险 ---------- */
+#sc-body{background:linear-gradient(135deg,#F3E8FF,#E1F1FF)}
+#sc-body .lbl{font-size:36px;font-weight:bold;fill:#fff;text-anchor:middle}
+#sc-body .lead{stroke:#7A4A22;stroke-width:4;stroke-dasharray:9 7;fill:none}
+#stomach{transform-box:fill-box;transform-origin:center}
+#sc-body.churn #stomach{animation:churn .45s ease-in-out infinite}
+@keyframes churn{0%,100%{transform:scale(1.06,.94) rotate(-3deg)}50%{transform:scale(.95,1.06) rotate(3deg)}}
+#foodBall .fb{transition:fill 1.6s}
+.food{position:absolute;width:80px;height:80px;font-size:62px;line-height:80px;text-align:center;opacity:0}
+#sc-body.st-1 .food{animation:eat 3.2s var(--d) both cubic-bezier(.5,0,.6,1)}
+@keyframes eat{0%{transform:scale(0);opacity:0}14%{transform:scale(1.2);opacity:1}22%{transform:scale(1)}62%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(.15);opacity:0}}
+.nutri{fill:#FFE14D;stroke:#FFB300;stroke-width:3;transform-box:fill-box;transform-origin:center}
+.body-note{left:860px;top:430px;width:330px;font-size:26px;font-weight:bold;background:#fff;border-radius:22px;padding:12px 18px;box-shadow:0 5px 0 rgba(0,0,0,.1);text-align:center}
+
+/* ---------- 第3幕：细菌王国 ---------- */
+#sc-gut{background:radial-gradient(ellipse at 50% 50%,#FFE6EC 0%,#FFC9D6 60%,#F7A3B8 100%)}
+.counter{font-size:38px;font-weight:bold;color:#6B2440;text-align:center}
+.counter b{font-size:50px;color:#E2561E;letter-spacing:1px;font-variant-numeric:tabular-nums;font-family:"Arial Rounded MT Bold","Segoe UI",Arial,sans-serif}
+.counter-sub{font-size:24px;font-weight:bold;color:#8A3355;text-align:center;margin-top:2px}
+.badges{left:90px;top:92px;width:1100px;display:flex;justify-content:center;gap:26px}
+.badge{background:#fff;border-radius:30px;padding:10px 24px;font-size:30px;font-weight:bold;color:#4A2C12;box-shadow:0 5px 0 rgba(0,0,0,.12);border:4px solid #7ED957}
+.bugpos{transition:transform 1.2s cubic-bezier(.5,0,.3,1)}
+#sc-gut.st-3 .bugpos{transform:translate(var(--ex),var(--ey))}
+#sc-gut.st-3 .b-mouth{animation:chew .22s ease-in-out infinite alternate}
+.crumb{transform-box:fill-box;transform-origin:center}
+#sc-gut.st-3 .crumb{animation:munch 3.6s 1.3s ease-in both}
+@keyframes munch{0%{transform:scale(1)}25%{transform:scale(.85,.95)}50%{transform:scale(.62)}75%{transform:scale(.4,.45)}100%{transform:scale(.18);opacity:.6}}
+.badgerm{position:absolute;left:1110px;top:300px;width:100px;height:100px;opacity:0}
+#sc-gut.st-2 .badgerm{animation:kickout 3.6s 2.4s both}
+@keyframes kickout{0%{transform:translateX(260px);opacity:0}15%{transform:translateX(0);opacity:1}25%{transform:translateX(-20px) rotate(-10deg)}35%{transform:translateX(0) rotate(10deg)}45%{transform:translateX(-20px) rotate(-10deg)}62%{transform:translateX(0)}100%{transform:translate(380px,-420px) rotate(720deg) scale(.4);opacity:0}}
+
+/* ---------- 第4幕：臭味工厂 ---------- */
+#sc-factory{background:radial-gradient(ellipse at 30% 55%,#FBE6FF,#E6CCF7 65%,#CFA9EC)}
+.sign-plate{left:450px;top:76px;width:380px;height:60px;background:#6B4AA0;border-radius:14px;color:#FFE66D;font-size:34px;font-weight:bold;text-align:center;line-height:60px;box-shadow:0 6px 0 #45307A;letter-spacing:6px}
+.flip-x>svg{transform:scaleX(-1)}
+.mol-card{position:absolute;top:150px;width:200px;height:330px;text-align:center;transition:opacity .45s ease,transform .8s cubic-bezier(.34,1.3,.64,1)}
+.mol-card .molbox{width:200px;height:180px}
+.mol-card .mname{font-size:32px;font-weight:bold;margin-top:4px}
+.mol-card .msmell{margin-top:8px;font-size:22px}
+.mol-card .tags{transition:opacity .4s}
+.mol .atom{font-size:24px;font-weight:bold;fill:#666;text-anchor:middle;font-family:Arial,sans-serif}
+.mol .atom.sm{font-size:14px;fill:#fff}
+#sc-factory.st-5 .mol-card[data-in]{transform:translate(var(--gx),var(--gy)) scale(.72)!important}
+#sc-factory.st-5 .mol-card .tags{opacity:0}
+.combo-cloud{left:470px;top:150px;width:600px;height:380px}
+.combo-label{left:540px;top:74px;width:460px;text-align:center;font-size:40px;font-weight:bold;color:#3E7A16;text-shadow:0 4px 0 #fff}
+.gas{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 35%,#F4FFD9,#A8D86A);border:3px solid rgba(80,130,30,.5);font-size:20px;font-weight:bold;color:#3E6E10;display:grid;place-items:center}
+
+/* ---------- 第5幕：吃什么更臭 ---------- */
+#sc-food{background:linear-gradient(#FFF6DA,#FFE7B0)}
+.food-title{left:0;top:78px;width:1280px;text-align:center;font-size:36px;font-weight:bold;color:#8A4B16}
+.fcard{position:absolute;top:140px;width:230px;height:330px;background:#fff;border-radius:28px;box-shadow:0 8px 0 rgba(0,0,0,.1),0 12px 28px rgba(0,0,0,.08);text-align:center;cursor:pointer;border:5px solid #FFE0A3}
+.fcard .f-emo{width:140px;height:140px;margin:18px auto 0;border-radius:50%;background:#FFF4D6;font-size:84px;line-height:140px}
+.fcard .f-name{font-size:34px;font-weight:bold;margin-top:6px}
+.fcard .f-tag{position:absolute;left:0;top:226px;width:100%;font-size:22px;font-weight:bold;color:#B8860B}
+.fcard .f-mlabel{position:absolute;left:0;top:258px;width:100%;font-size:18px;color:#8A6A3A}
+.fcard .f-meter{position:absolute;left:0;top:282px;width:100%}
+.fcard .f-meter i{display:inline-block;width:30px;height:30px;border-radius:50%;background:#EFE5CF;margin:0 3px;transition:background .3s,transform .4s cubic-bezier(.34,1.56,.64,1)}
+.fcard .f-meter i:nth-child(2){transition-delay:.15s}
+.fcard .f-meter i:nth-child(3){transition-delay:.3s}
+.fcard .f-meter i:nth-child(4){transition-delay:.45s}
+.fcard .f-meter i:nth-child(5){transition-delay:.6s}
+#sc-food.st-3 .meat .f-meter i,#sc-food.st-3 .egg .f-meter i:nth-child(-n+4){background:#8DC63F;transform:scale(1.15)}
+#sc-food.st-4 .rice .f-meter i:nth-child(1),#sc-food.st-4 .fruit .f-meter i:nth-child(1){background:#C5E384;transform:scale(1.1)}
+.fcard .f-q{position:absolute;right:16px;top:12px;font-size:44px;font-weight:bold;color:#FF8A3D}
+.fcard .f-sball{position:absolute;left:150px;top:20px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFF3A6,#FFD23F);border:4px solid #D1A71C;font-size:28px;font-weight:bold;line-height:50px;color:#7A5A00}
+.fcard .f-stink{position:absolute;left:55px;top:-78px;width:120px;height:90px}
+#sc-food.st-5 .fcard{border-color:#8DC63F}
+.balanced{left:240px;top:486px;width:800px;text-align:center;font-size:34px;font-weight:bold;background:#fff;border-radius:40px;padding:10px 0;box-shadow:0 6px 0 rgba(0,0,0,.1);border:4px solid #8DC63F;color:#3E7A16}
+
+/* ---------- 第6幕：鼻子报警 ---------- */
+#sc-nose{background:linear-gradient(#E7FFF1,#C6F0DA)}
+#sc-nose .eyes-bad,#sc-nose .mouth-bad,#sc-nose .nz-green{opacity:0;transition:opacity .4s}
+#sc-nose.st-4 .eyes-bad,#sc-nose.st-4 .mouth-bad{opacity:1}
+#sc-nose.st-4 .nz-green{opacity:.32}
+#sc-nose.st-4 .eyes-ok,#sc-nose.st-4 .mouth-ok{opacity:0}
+#sc-nose .eyes-ok,#sc-nose .mouth-ok{transition:opacity .4s}
+#sc-nose.st-4 .facegrp{animation:shake .5s ease 2}
+.facegrp{transform-box:fill-box;transform-origin:center}
+.signal{fill:none;stroke:#FFC400;stroke-width:9;stroke-linecap:round;stroke-dasharray:16 10;animation:dash .5s linear infinite}
+.zoom{border-radius:50%;border:8px solid #fff;box-shadow:0 0 0 5px #E0708F,0 10px 30px rgba(0,0,0,.2);overflow:hidden;background:radial-gradient(circle at 50% 40%,#FFE8EE,#FFC1CF)}
+.zoom .z-label{position:absolute;left:0;top:22px;width:100%;text-align:center;font-size:22px;font-weight:bold;color:#B03A5B}
+.zoom .g{position:absolute;top:150px;width:46px;height:64px}
+.zoom .g svg .tip{animation:gflash 2.4s infinite}
+.zoom .zmol{position:absolute;top:0;width:38px;height:32px;animation:fall 2.4s ease-in infinite}
+@keyframes fall{0%{transform:translateY(40px);opacity:0}15%{opacity:1}60%{transform:translateY(118px);opacity:1}100%{transform:translateY(118px) scale(.6);opacity:0}}
+@keyframes gflash{0%,55%{fill:#FFD23F;r:6px}62%{fill:#FFFFFF;r:10px}80%,100%{fill:#FFD23F;r:6px}}
+.brain-box{left:295px;top:206px;width:130px;height:95px}
+#sc-nose .br-bad{opacity:0;transition:opacity .3s}
+#sc-nose.st-4 .br-bad{opacity:1}
+#sc-nose.st-4 .br-ok{opacity:0}
+.siren{left:322px;top:96px;font-size:62px;animation:flash .4s steps(2) infinite}
+.alarm-bubble{left:470px;top:84px;font-size:30px;color:#E53935;border-color:#E53935;animation:pulse .6s ease-in-out infinite}
+.nlabel{font-size:24px;font-weight:bold;background:#fff;border-radius:20px;padding:4px 16px;box-shadow:0 3px 0 rgba(0,0,0,.1)}
+.smol{position:absolute;left:0;top:0;width:46px;height:38px}
+
+/* ---------- 第7幕：臭味保护你 ---------- */
+#sc-protect{background:linear-gradient(#FFF1DB,#FFDDB0)}
+.shield{font-size:120px}
+.mag .lens{position:absolute;left:0;top:0;width:230px;height:230px;border-radius:50%;border:16px solid #5C6B8A;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85),rgba(210,236,255,.75));box-shadow:0 8px 20px rgba(0,0,0,.2);overflow:hidden}
+.mag .handle{position:absolute;left:176px;top:188px;width:40px;height:120px;border-radius:20px;background:#8A5A3B;border:5px solid #5C3A24;transform:rotate(-45deg);transform-origin:50% 0}
+.mag .germ{position:absolute;width:70px;height:70px}
+.mag .mlabel{position:absolute;left:30px;top:236px;font-size:28px;font-weight:bold;color:#fff;background:#8E5BC8;border-radius:20px;padding:4px 16px;white-space:nowrap}
+.warn{width:230px;height:200px}
+.warn-text{position:absolute;left:-10px;top:200px;width:250px;text-align:center}
+.runlines{position:absolute;left:-60px;top:80px;font-size:50px;color:#C98A4A;font-weight:bold;letter-spacing:-6px}
+.cover-dome{width:240px;height:200px}
+.fly-wrap{position:absolute;left:120px;top:126px;width:0;height:0}
+.fly-wrap .fly-orbit{left:-25px;top:-21px}
+.fly-wrap .fly-orbit.o3{animation-duration:3s;animation-delay:-.8s}
+
+/* ---------- 第8幕：冷知识 ---------- */
+#sc-facts{background:linear-gradient(#34418F,#1B1F4F)}
+.facts-title{left:0;top:72px;width:1280px;text-align:center;font-size:44px;font-weight:bold;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.3)}
+.snow{position:absolute;top:-40px;color:#fff;opacity:.85;pointer-events:none}
+.card{position:absolute;top:150px;width:265px;height:350px;perspective:1200px;cursor:pointer}
+.card-inner{position:relative;width:100%;height:100%;transition:transform .9s cubic-bezier(.4,1.4,.5,1);transform-style:preserve-3d}
+.card .front,.card .back{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:26px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.card .front{color:#fff;font-size:30px;font-weight:bold;line-height:1.35}
+.card .front .emo{font-size:86px;margin-bottom:14px}
+.card .front .tapme{font-size:18px;opacity:.85;margin-top:14px}
+.card .back{background:#fff;transform:rotateY(180deg);font-size:25px;font-weight:bold;line-height:1.5;color:var(--ink)}
+.card .back .big{font-size:42px;color:#E2561E;margin-bottom:6px}
+.card.flip .card-inner,#sc-facts.st-1 .c1 .card-inner,#sc-facts.st-2 .c2 .card-inner,#sc-facts.st-3 .c3 .card-inner,#sc-facts.st-4 .c4 .card-inner{transform:rotateY(180deg)}
+
+/* ---------- 第9幕：小测验 ---------- */
+#sc-quiz{background:linear-gradient(135deg,#FFE1F0,#E0E6FF)}
+.quiz-box{left:140px;top:80px;width:1000px;height:140px;background:#fff;border-radius:30px;box-shadow:0 8px 0 rgba(0,0,0,.1);border:5px solid #B9A6E8;display:flex;flex-direction:column;justify-content:center;padding:0 40px}
+.q-num{font-size:24px;font-weight:bold;color:#7A5BC7}
+.q-text{font-size:40px;font-weight:bold;margin-top:4px}
+.q-stars{position:absolute;right:30px;top:16px;font-size:30px;letter-spacing:4px;color:#E2DDF2}
+.q-stars .on{color:#FFC107}
+.q-opts{left:140px;top:250px;width:1000px;display:flex;gap:20px}
+.opt{flex:1;height:170px;border:none;border-radius:28px;background:#fff;box-shadow:0 8px 0 rgba(0,0,0,.12);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:28px;font-weight:bold;border:5px solid #FFE0A3;transition:transform .2s,background .3s,border-color .3s}
+@media (hover:hover){.opt:hover{transform:translateY(-4px)}}
+.opt .o-ic{font-size:60px;line-height:1;height:64px;display:flex;align-items:center}
+.opt .o-ic svg{width:70px;height:58px}
+.opt.right{background:#D9F7C9;border-color:#58B947}
+.opt.wrong{background:#FFE0E0;border-color:#F07070;animation:shake .45s}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.right){opacity:.55}
+.q-feed{left:240px;top:452px;width:800px;text-align:center;font-size:30px;font-weight:bold;min-height:44px}
+.q-feed.good{color:#2E8B2E}
+.q-feed.bad{color:#D14B4B}
+.quiz-host{left:28px;top:420px;width:150px;height:158px}
+.quiz-host.happy{animation:hop .6s ease 2}
+.quiz-host.sad{animation:shake .5s ease}
+.q-result{left:290px;top:90px;width:700px;height:470px;background:#fff;border-radius:36px;box-shadow:0 10px 0 rgba(0,0,0,.12),0 20px 50px rgba(0,0,0,.15);border:6px solid #FFD23F;text-align:center;padding-top:20px;z-index:5}
+.q-result .medal{font-size:130px;line-height:1.1;animation:wobble 1.6s ease-in-out infinite;display:inline-block}
+.q-result .rtitle{font-size:48px;font-weight:bold;color:#E2561E}
+.q-result .rstars{font-size:46px;color:#E2DDF2;letter-spacing:6px;margin:6px 0}
+.q-result .rstars .on{color:#FFC107}
+.q-result .rtext{font-size:26px;font-weight:bold;padding:0 40px}
+.small-btn{border:none;border-radius:30px;background:#7A5BC7;color:#fff;font-size:24px;font-weight:bold;padding:10px 28px;cursor:pointer;box-shadow:0 5px 0 #4F3A8A;margin:14px 8px 0}
+
+/* ---------- 第10幕：拜拜 ---------- */
+#sc-bye{background-color:#DDF2FF;background-image:linear-gradient(#fff 3px,transparent 3px),linear-gradient(90deg,#fff 3px,transparent 3px);background-size:64px 64px}
+.flushing .toilet .swirl ellipse{animation:dash .45s linear infinite}
+.flushing .toilet .water{animation:flash .5s ease-in-out infinite}
+.dive-wrap{transform-origin:50% 60%}
+#sc-bye.st-4 .dive-wrap{animation:dive 2.2s 1.2s both ease-in}
+@keyframes dive{0%{transform:none}30%{transform:translate(-90px,-170px) rotate(-30deg)}60%{transform:translate(-200px,-80px) rotate(-200deg) scale(.8)}100%{transform:translate(-205px,-30px) rotate(-560deg) scale(0);opacity:0}}
+.tips{left:100px;top:84px;width:1080px;display:flex;justify-content:center;gap:22px}
+.tip{background:#fff;border-radius:26px;padding:10px 22px;font-size:28px;font-weight:bold;box-shadow:0 5px 0 rgba(0,0,0,.1);border:4px solid #8FD3FF}
+.hands{left:105px;top:92px;font-size:92px;animation:rub .35s ease-in-out infinite alternate}
+@keyframes rub{from{transform:translateX(-8px) rotate(-8deg)}to{transform:translateX(8px) rotate(8deg)}}
+.soapbub{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,rgba(190,230,255,.6));border:2px solid rgba(120,190,240,.8);animation:bubUp 2.4s ease-in infinite}
+@keyframes bubUp{0%{transform:translateY(0) scale(.4);opacity:0}20%{opacity:1}100%{transform:translateY(-150px) scale(1.1);opacity:0}}
+.timer-badge{left:20px;top:-46px;font-size:24px;font-weight:bold;background:#fff;border-radius:20px;padding:6px 14px;box-shadow:0 4px 0 rgba(0,0,0,.1);white-space:nowrap;border:3px solid #FFB547}
+.end-panel{left:390px;top:150px;width:500px;height:300px;background:#fff;border-radius:36px;border:6px solid #FFD23F;box-shadow:0 10px 0 rgba(0,0,0,.12);text-align:center;padding-top:26px;z-index:5}
+.end-panel .etitle{font-size:56px;font-weight:bold;color:#E2561E}
+.end-panel .esub{font-size:26px;font-weight:bold;margin-top:8px}
+#err{position:absolute;left:10px;top:70px;z-index:999;background:rgba(200,0,0,.85);color:#fff;font:14px/1.4 monospace;padding:8px;white-space:pre-wrap;display:none;max-width:1000px}
+</style>
+</head>
+<body>
+<noscript>
+  <style>#stage,#rotateHint{display:none!important}</style>
+  <div class="nojs"><div class="nojs-card">
+    <div style="font-size:64px;line-height:1">💩</div>
+    <h2>现在是“预览模式”，动画放不出来</h2>
+    <p>在平板或手机的“文件”App、OneDrive、微信里直接点开这个文件时，它们只预览页面、不运行里面的程序，所以图出不来、按钮也没反应。</p>
+    <p>请在 <b>Safari</b> 或 <b>Chrome</b> 浏览器里打开这个网址：</p>
+    <p style="text-align:center;font-size:22px;font-weight:bold;word-break:break-all">https://bluejumper777.github.io/kepu/</p>
+    <p>在电脑上直接双击这个文件也可以播放。</p>
+  </div></div>
+</noscript>
+<div id="rotateHint"><span>📱 把平板横过来，画面更大哦</span></div>
+<div id="stage" class="oncover">
+
+<!-- ================= 封面 ================= -->
+<section class="scene active" id="cover">
+  <svg class="art" viewBox="0 0 1280 720">
+    <g id="rays" opacity=".22"></g>
+    <g class="cloud"><ellipse cx="170" cy="300" rx="78" ry="36" fill="#fff"/><ellipse cx="220" cy="280" rx="52" ry="40" fill="#fff"/><ellipse cx="125" cy="288" rx="42" ry="30" fill="#fff"/></g>
+    <g class="cloud" style="animation-delay:-4s"><ellipse cx="1100" cy="330" rx="84" ry="38" fill="#fff"/><ellipse cx="1150" cy="308" rx="54" ry="42" fill="#fff"/><ellipse cx="1050" cy="318" rx="44" ry="30" fill="#fff"/></g>
+    <path d="M0,640 Q320,596 640,628 T1280,616 L1280,720 L0,720Z" fill="#9ED96B"/>
+    <path d="M0,672 Q360,640 720,664 T1280,656 L1280,720 L0,720Z" fill="#84C957"/>
+  </svg>
+  <h1 class="title" id="title"></h1>
+  <p class="cover-sub">跟着噗噗，钻进肚子里去探险吧！</p>
+  <div class="abs cover-hero">
+    <div class="stink" data-svg="stink"></div>
+    <div class="fill bob"><div class="fill host" data-svg="poop"></div></div>
+    <div class="fly-orbit"><div class="fill" data-svg="fly"></div></div>
+    <div class="fly-orbit o2"><div class="fill" data-svg="fly"></div></div>
+  </div>
+  <div class="tap-hint">点点我，我会放屁哦！</div>
+  <div class="start-wrap"><button id="startBtn" class="big-btn">开始探险 ▶</button></div>
+  <a class="share-link" href="share.html">📱 在平板 / 手机上看</a>
+  <div class="cover-tip"><span class="tip-kb">🔊 建议打开声音 · 键盘 ← → 或空格键也能翻页</span><span class="tip-touch">🔊 建议打开声音 · 点右下角 ▶ 翻页</span></div>
+</section>
+
+<!-- ================= 第1幕：我是噗噗 ================= -->
+<section class="scene chapter" id="sc-intro">
+  <svg class="art" viewBox="0 0 1280 720">
+    <g style="transform-origin:1150px 130px;animation:spin 30s linear infinite">
+      <g stroke="#FFD23F" stroke-width="8" stroke-linecap="round">
+        <line x1="1150" y1="48" x2="1150" y2="20"/><line x1="1150" y1="212" x2="1150" y2="240"/><line x1="1068" y1="130" x2="1040" y2="130"/><line x1="1232" y1="130" x2="1260" y2="130"/>
+        <line x1="1092" y1="72" x2="1072" y2="52"/><line x1="1208" y1="188" x2="1228" y2="208"/><line x1="1092" y1="188" x2="1072" y2="208"/><line x1="1208" y1="72" x2="1228" y2="52"/>
+      </g>
+    </g>
+    <circle cx="1150" cy="130" r="58" fill="#FFE066" stroke="#FFC93C" stroke-width="6"/>
+    <g class="cloud"><ellipse cx="200" cy="120" rx="70" ry="32" fill="#fff"/><ellipse cx="245" cy="102" rx="46" ry="36" fill="#fff"/><ellipse cx="160" cy="110" rx="38" ry="26" fill="#fff"/></g>
+    <g class="cloud" style="animation-delay:-5s"><ellipse cx="760" cy="96" rx="60" ry="26" fill="#fff"/><ellipse cx="796" cy="82" rx="38" ry="30" fill="#fff"/></g>
+    <path d="M0,500 Q300,440 620,488 T1280,470 L1280,720 L0,720Z" fill="#A3DF7C"/>
+    <path d="M0,556 Q340,516 700,550 T1280,536 L1280,720 L0,720Z" fill="#86CC5E"/>
+    <g>
+      <circle cx="120" cy="540" r="10" fill="#FF8FB1"/><circle cx="120" cy="540" r="4" fill="#FFE066"/>
+      <circle cx="700" cy="520" r="10" fill="#FFFFFF"/><circle cx="700" cy="520" r="4" fill="#FFE066"/>
+      <circle cx="1180" cy="520" r="10" fill="#B9A6E8"/><circle cx="1180" cy="520" r="4" fill="#FFE066"/>
+      <circle cx="600" cy="575" r="9" fill="#FF8FB1"/><circle cx="600" cy="575" r="3.5" fill="#FFE066"/>
+    </g>
+  </svg>
+  <div class="abs" style="left:300px;top:66px;width:150px;height:112px"><div class="fill" data-in="2"><div class="fill stink" data-svg="stink"></div></div></div>
+  <div class="abs" style="left:225px;top:170px;width:300px;height:315px">
+    <div class="fill pop" data-in="1"><div class="fill tilt"><div class="fill bob"><div class="fill host" data-svg="poop"></div></div></div></div>
+  </div>
+  <div class="abs bubble pop" data-in="1" style="left:500px;top:120px;transition-delay:.3s">嗨！</div>
+  <div class="abs" style="left:820px;top:160px;width:250px;height:273px">
+    <div class="fill rgt" data-in="2"><div class="fill wob" data-svg="kid"></div></div>
+  </div>
+  <div class="abs bubble red pop" data-in="2" style="left:1010px;top:104px;transition-delay:.5s">好臭！</div>
+  <div class="abs qmark pop" data-in="4" style="left:540px;top:130px">？</div>
+  <div class="abs qmark pop" data-in="4" style="left:610px;top:220px;font-size:64px;transition-delay:.2s">？</div>
+  <div class="abs qmark pop" data-in="4" style="left:170px;top:150px;font-size:56px;transition-delay:.35s">？</div>
+</section>
+
+<!-- ================= 第2幕：食物大冒险 ================= -->
+<section class="scene chapter" id="sc-body" data-zoom="44% 58%">
+  <svg class="art" viewBox="0 0 1280 720">
+    <g id="bodyG" transform="translate(362,72) scale(.66)">
+      <path d="M150,236 Q84,320 92,452" fill="none" stroke="#E9B48C" stroke-width="62" stroke-linecap="round"/>
+      <path d="M150,236 Q84,320 92,452" fill="none" stroke="#FFD7B5" stroke-width="50" stroke-linecap="round"/>
+      <path d="M450,236 Q516,320 508,452" fill="none" stroke="#E9B48C" stroke-width="62" stroke-linecap="round"/>
+      <path d="M450,236 Q516,320 508,452" fill="none" stroke="#FFD7B5" stroke-width="50" stroke-linecap="round"/>
+      <rect x="266" y="158" width="68" height="48" rx="16" fill="#FFD7B5" stroke="#E9B48C" stroke-width="5"/>
+      <path d="M205,188 Q300,176 395,188 Q470,200 478,270 L482,640 Q480,732 300,736 Q120,732 118,640 L122,270 Q130,200 205,188Z" fill="#FFE6D2" stroke="#E9B48C" stroke-width="6"/>
+      <circle cx="300" cy="100" r="84" fill="#FFDDBF" stroke="#E9B48C" stroke-width="6"/>
+      <path d="M216,104 C210,40 258,12 300,12 C346,12 392,40 385,104 C374,74 352,62 332,64 C320,46 284,44 270,62 C248,60 226,76 216,104Z" fill="#3B2A20"/>
+      <circle cx="268" cy="104" r="9" fill="#3B2A20"/><circle cx="332" cy="104" r="9" fill="#3B2A20"/>
+      <circle cx="271" cy="100" r="3" fill="#fff"/><circle cx="335" cy="100" r="3" fill="#fff"/>
+      <ellipse cx="246" cy="128" rx="13" ry="8" fill="#FF9DB0" opacity=".6"/><ellipse cx="354" cy="128" rx="13" ry="8" fill="#FF9DB0" opacity=".6"/>
+      <ellipse cx="300" cy="143" rx="16" ry="12" fill="#B4413A" stroke="#8A2E28" stroke-width="3"/>
+      <!-- 食道 -->
+      <path d="M300,156 L300,252 Q300,284 342,296" fill="none" stroke="#E07F7F" stroke-width="28" stroke-linecap="round"/>
+      <path d="M300,156 L300,252 Q300,284 342,296" fill="none" stroke="#FFC2C2" stroke-width="18" stroke-linecap="round"/>
+      <!-- 大肠 -->
+      <path d="M190,612 C170,614 165,600 165,585 L165,425 C165,410 175,404 190,404 L410,404 C425,404 435,412 435,428 L435,600 C435,630 410,640 370,646 C330,652 300,658 300,682 L300,708" fill="none" stroke="#B86E36" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="colonPath" d="M190,612 C170,614 165,600 165,585 L165,425 C165,410 175,404 190,404 L410,404 C425,404 435,412 435,428 L435,600 C435,630 410,640 370,646 C330,652 300,658 300,682 L300,708" fill="none" stroke="#EBAA70" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M190,612 C170,614 165,600 165,585 L165,425 C165,410 175,404 190,404 L410,404 C425,404 435,412 435,428 L435,600 C435,630 410,640 370,646 C330,652 300,658 300,682 L300,708" fill="none" stroke="#B86E36" stroke-opacity=".35" stroke-width="36" stroke-dasharray="3 21"/>
+      <!-- 小肠 -->
+      <path id="smallInt" d="M325,378 C325,410 300,432 262,442 C222,452 222,478 262,478 L345,478 C388,478 388,510 345,510 L262,510 C222,510 222,542 262,542 L345,542 C388,542 388,574 345,574 L250,574 C215,574 200,590 190,602" fill="none" stroke="#E07B5A" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M325,378 C325,410 300,432 262,442 C222,452 222,478 262,478 L345,478 C388,478 388,510 345,510 L262,510 C222,510 222,542 262,542 L345,542 C388,542 388,574 345,574 L250,574 C215,574 200,590 190,602" fill="none" stroke="#FFB394" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- 胃 -->
+      <g id="stomach">
+        <ellipse cx="388" cy="335" rx="68" ry="50" transform="rotate(-18 388 335)" fill="#FF9EB4" stroke="#DB5F7E" stroke-width="6"/>
+        <ellipse cx="366" cy="310" rx="20" ry="8" transform="rotate(-18 366 310)" fill="#fff" opacity=".45"/>
+        <circle cx="372" cy="340" r="6" fill="#6B2337"/><circle cx="408" cy="328" r="6" fill="#6B2337"/>
+        <path d="M382,358 Q396,364 408,352" fill="none" stroke="#6B2337" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <!-- 路线（看不见） -->
+      <path id="seg0" d="M300,143 L300,252 Q300,284 342,296 Q372,306 384,330" fill="none" stroke="none"/>
+      <path id="seg1" d="M384,330 C430,315 440,350 412,362 C385,374 362,350 388,338 C405,331 402,366 365,372 C348,375 333,376 325,380" fill="none" stroke="none"/>
+      <!-- 标签 -->
+      <g data-in="2" class="pop"><line x1="490" y1="125" x2="320" y2="142" class="lead"/><rect x="490" y="96" width="150" height="58" rx="29" fill="#FF7DA0"/><text x="565" y="138" class="lbl">嘴巴</text></g>
+      <g data-in="2" class="pop" style="transition-delay:.4s"><line x1="60" y1="251" x2="288" y2="240" class="lead"/><rect x="-90" y="222" width="150" height="58" rx="29" fill="#E57373"/><text x="-15" y="264" class="lbl">食道</text></g>
+      <g data-in="3" class="pop"><line x1="520" y1="329" x2="455" y2="325" class="lead"/><rect x="520" y="300" width="110" height="58" rx="29" fill="#E0607E"/><text x="575" y="342" class="lbl">胃</text></g>
+      <g data-in="4" class="pop"><line x1="540" y1="523" x2="392" y2="520" class="lead"/><rect x="540" y="494" width="150" height="58" rx="29" fill="#F08A5D"/><text x="615" y="536" class="lbl">小肠</text></g>
+      <g data-in="5" class="pop"><line x1="40" y1="467" x2="142" y2="467" class="lead"/><rect x="-110" y="438" width="150" height="58" rx="29" fill="#B86E36"/><text x="-35" y="480" class="lbl">大肠</text></g>
+      <!-- 食物团 -->
+      <g id="foodBall" style="opacity:0;transition:opacity .3s"><circle class="fb" r="19" fill="#FF9F43" stroke="#7A4A22" stroke-width="4"/><circle cx="-7" cy="-4" r="3.4" fill="#3A1F0B"/><circle cx="7" cy="-4" r="3.4" fill="#3A1F0B"/><path d="M-7,5 Q0,11 7,5" fill="none" stroke="#3A1F0B" stroke-width="3" stroke-linecap="round"/></g>
+    </g>
+  </svg>
+  <div class="food" style="left:110px;top:130px;--tx:410px;--ty:-4px;--d:0s">🍚</div>
+  <div class="food" style="left:210px;top:215px;--tx:310px;--ty:-89px;--d:.25s">🥦</div>
+  <div class="food" style="left:100px;top:300px;--tx:420px;--ty:-174px;--d:.5s">🥚</div>
+  <div class="food" style="left:210px;top:385px;--tx:310px;--ty:-259px;--d:.75s">🍖</div>
+  <div class="food" style="left:110px;top:465px;--tx:410px;--ty:-339px;--d:1s">🍎</div>
+  <div class="abs body-note up" data-in="4">✨ 营养被吸收，<br>送到全身！</div>
+</section>
+
+<!-- ================= 第3幕：细菌王国 ================= -->
+<section class="scene chapter" id="sc-gut">
+  <svg class="art" viewBox="0 0 1280 720">
+    <path d="M0,0 H1280 V110 Q1200,150 1120,114 Q1040,156 960,116 Q880,154 800,114 Q720,156 640,116 Q560,154 480,114 Q400,156 320,116 Q240,154 160,114 Q80,150 0,112Z" fill="#F7A1B6"/>
+    <path d="M0,0 H1280 V92 Q1200,132 1120,96 Q1040,138 960,98 Q880,136 800,96 Q720,138 640,98 Q560,136 480,96 Q400,138 320,98 Q240,136 160,96 Q80,132 0,94Z" fill="#EE7F9C"/>
+    <path d="M0,720 H1280 V548 Q1200,518 1120,544 Q1040,512 960,542 Q880,514 800,544 Q720,510 640,540 Q560,514 480,544 Q400,510 320,540 Q240,514 160,544 Q80,518 0,548Z" fill="#EE7F9C"/>
+    <g fill="#fff" opacity=".28"><ellipse cx="300" cy="250" rx="60" ry="22"/><ellipse cx="900" cy="300" rx="80" ry="26"/><ellipse cx="620" cy="420" rx="50" ry="18"/></g>
+    <g>
+      <g class="crumb"><rect x="170" y="514" width="84" height="22" rx="11" fill="#7CC56B" stroke="#4E9A3E" stroke-width="3" transform="rotate(-10 212 525)"/></g>
+      <g class="crumb"><ellipse cx="430" cy="524" rx="36" ry="22" fill="#B07A4A" stroke="#7A4A22" stroke-width="3"/></g>
+      <g class="crumb"><ellipse cx="640" cy="526" rx="30" ry="19" fill="#F2C94C" stroke="#C49A1E" stroke-width="3"/></g>
+      <g class="crumb"><rect x="810" y="514" width="86" height="22" rx="11" fill="#8CD07A" stroke="#4E9A3E" stroke-width="3" transform="rotate(12 853 525)"/></g>
+      <g class="crumb"><ellipse cx="1060" cy="522" rx="34" ry="21" fill="#B07A4A" stroke="#7A4A22" stroke-width="3"/></g>
+    </g>
+  </svg>
+  <div class="abs" style="left:190px;top:96px;width:900px" data-out="2">
+    <div class="counter pop" data-in="1">大约 <b id="bugNum">38,000,000,000,000</b> 个细菌</div>
+    <div class="counter-sub up" data-in="1" style="transition-delay:.6s">（38万亿！全世界的人加起来才80多亿）</div>
+  </div>
+  <div class="abs badges">
+    <div class="badge pop" data-in="2" style="transition-delay:.3s">🍽️ 帮忙消化</div>
+    <div class="badge pop" data-in="2" style="transition-delay:1.3s">💊 制造维生素</div>
+    <div class="badge pop" data-in="2" style="transition-delay:2.3s">🛡️ 赶走坏细菌</div>
+  </div>
+  <div class="abs bugpos" style="left:90px;top:220px;width:110px;height:110px;--ex:45px;--ey:195px"><div class="fill pop" data-in="1"><div class="fill bob" style="animation-delay:-.3s" data-svg="bug ball g"></div></div></div>
+  <div class="abs bugpos" style="left:270px;top:210px;width:160px;height:98px;--ex:40px;--ey:245px"><div class="fill pop" data-in="1" style="transition-delay:.18s"><div class="fill bob" style="animation-delay:-1.1s" data-svg="bug rod p"></div></div></div>
+  <div class="abs bugpos" style="left:500px;top:230px;width:170px;height:98px;--ex:15px;--ey:200px"><div class="fill pop" data-in="1" style="transition-delay:.36s"><div class="fill bob" style="animation-delay:-.7s" data-svg="bug spiral b"></div></div></div>
+  <div class="abs bugpos" style="left:760px;top:215px;width:110px;height:110px;--ex:5px;--ey:225px"><div class="fill pop" data-in="1" style="transition-delay:.54s"><div class="fill bob" style="animation-delay:-1.6s" data-svg="bug ball o"></div></div></div>
+  <div class="abs bugpos" style="left:950px;top:240px;width:160px;height:98px;--ex:-20px;--ey:185px"><div class="fill pop" data-in="1" style="transition-delay:.72s"><div class="fill bob" style="animation-delay:-.2s" data-svg="bug rod k"></div></div></div>
+  <div class="abs bugpos" style="left:330px;top:350px;width:150px;height:70px;--ex:60px;--ey:105px"><div class="fill pop" data-in="1" style="transition-delay:.9s"><div class="fill bob" style="animation-delay:-1.3s" data-svg="bug chain y"></div></div></div>
+  <div class="abs bugpos" style="left:640px;top:360px;width:90px;height:90px;--ex:10px;--ey:78px"><div class="fill pop" data-in="1" style="transition-delay:1.08s"><div class="fill bob" style="animation-delay:-.9s" data-svg="bug ball b"></div></div></div>
+  <div class="abs bugpos" style="left:1090px;top:150px;width:150px;height:87px;--ex:-40px;--ey:300px"><div class="fill pop" data-in="1" style="transition-delay:1.26s"><div class="fill bob" style="animation-delay:-1.9s" data-svg="bug spiral p"></div></div></div>
+  <div class="abs bugpos" style="left:200px;top:370px;width:85px;height:85px;--ex:30px;--ey:72px"><div class="fill pop" data-in="1" style="transition-delay:1.44s"><div class="fill bob" style="animation-delay:-.5s" data-svg="bug ball k"></div></div></div>
+  <div class="badgerm" data-svg="bad"></div>
+</section>
+
+<!-- ================= 第4幕：臭味工厂 ================= -->
+<section class="scene chapter" id="sc-factory">
+  <svg class="art" viewBox="0 0 1280 720">
+    <g fill="#fff" opacity=".35"><circle cx="90" cy="120" r="14"/><circle cx="380" cy="560" r="10"/><circle cx="1220" cy="140" r="18"/><circle cx="1180" cy="540" r="12"/><circle cx="660" cy="110" r="8"/></g>
+  </svg>
+  <div class="abs sign-plate dn" data-in="1" data-out="5">🏭 臭味工厂</div>
+  <div class="abs combo-cloud pop" data-in="5" data-svg="cloud"></div>
+  <div class="abs combo-label pop" data-in="5" style="transition-delay:.3s">💨 臭味大套餐 💨</div>
+  <div class="abs" style="left:30px;top:250px;width:250px;height:153px"><div class="fill bob"><div class="fill flip-x host-bug" data-svg="bug rod g"></div></div></div>
+  <div class="abs" style="left:262px;top:300px;font-size:76px;animation:wobble .5s ease-in-out infinite">🍖</div>
+  <div class="abs mol-card pop" data-in="2" style="left:380px;--gx:210px;--gy:-35px">
+    <div class="molbox" data-svg="h2s"></div>
+    <div class="tags"><div class="mname">硫化氢</div><div class="msmell"><span class="pill" style="background:#E0B100">🥚 臭鸡蛋味</span></div></div>
+  </div>
+  <div class="abs mol-card pop" data-in="3" style="left:600px;--gx:150px;--gy:-35px">
+    <div class="molbox" data-svg="indole"></div>
+    <div class="tags"><div class="mname">吲哚</div><div class="msmell"><span class="pill" style="background:#A0693A">💩 粑粑味</span></div></div>
+  </div>
+  <div class="abs mol-card pop" data-in="3" style="left:820px;--gx:-230px;--gy:115px;transition-delay:.35s">
+    <div class="molbox" data-svg="skatole"></div>
+    <div class="tags"><div class="mname">粪臭素</div><div class="msmell"><span class="pill" style="background:#7F8228">💩 更浓的粑粑味</span></div></div>
+  </div>
+  <div class="abs mol-card pop" data-in="4" style="left:1040px;--gx:-290px;--gy:115px">
+    <div class="molbox" data-svg="mt"></div>
+    <div class="tags"><div class="mname">甲硫醇</div><div class="msmell"><span class="pill" style="background:#6FA34A">🥬 烂白菜味</span></div></div>
+  </div>
+</section>
+
+<!-- ================= 第5幕：吃什么更臭 ================= -->
+<section class="scene chapter" id="sc-food">
+  <svg class="art" viewBox="0 0 1280 720">
+    <defs><pattern id="checker" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#FFFFFF"/><rect width="30" height="30" fill="#FFB3B3"/><rect x="30" y="30" width="30" height="30" fill="#FFB3B3"/></pattern></defs>
+    <rect x="0" y="440" width="1280" height="280" fill="url(#checker)" opacity=".7"/>
+  </svg>
+  <div class="abs food-title dn" data-in="1">猜一猜：吃什么，粑粑会更臭？</div>
+  <div class="fcard meat up" data-in="1" style="left:105px" data-food="meat">
+    <div class="f-emo">🍖</div><div class="f-name">肉</div>
+    <div class="f-tag pop" data-in="2">蛋白质多 · 含硫多</div>
+    <div class="f-mlabel">臭臭指数</div>
+    <div class="f-meter"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="f-q" data-out="3">？</div>
+    <div class="f-sball pop" data-in="2" style="transition-delay:.3s">硫</div>
+    <div class="f-stink" data-in="3" data-svg="stink"></div>
+  </div>
+  <div class="fcard egg up" data-in="1" style="left:385px;transition-delay:.12s" data-food="egg">
+    <div class="f-emo">🥚</div><div class="f-name">鸡蛋</div>
+    <div class="f-tag pop" data-in="2">蛋白质多 · 含硫多</div>
+    <div class="f-mlabel">臭臭指数</div>
+    <div class="f-meter"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="f-q" data-out="3">？</div>
+    <div class="f-sball pop" data-in="2" style="transition-delay:.6s">硫</div>
+    <div class="f-stink" data-in="3" data-svg="stink"></div>
+  </div>
+  <div class="fcard rice up" data-in="1" style="left:665px;transition-delay:.24s" data-food="rice">
+    <div class="f-emo">🍚</div><div class="f-name">米饭</div>
+    <div class="f-tag pop" data-in="4" style="color:#4E9A3E">含硫少</div>
+    <div class="f-mlabel">臭臭指数</div>
+    <div class="f-meter"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="f-q" data-out="4">？</div>
+  </div>
+  <div class="fcard fruit up" data-in="1" style="left:945px;transition-delay:.36s" data-food="fruit">
+    <div class="f-emo">🍎</div><div class="f-name">水果</div>
+    <div class="f-tag pop" data-in="4" style="color:#4E9A3E">含硫少</div>
+    <div class="f-mlabel">臭臭指数</div>
+    <div class="f-meter"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="f-q" data-out="4">？</div>
+  </div>
+  <div class="abs balanced pop" data-in="5">🍽️ 每样食物都吃一点，才最健康！👍</div>
+</section>
+
+<!-- ================= 第6幕：鼻子报警 ================= -->
+<section class="scene chapter" id="sc-nose">
+  <svg class="art" viewBox="0 0 1280 720">
+    <polygon data-in="2" points="384,404 640,196 622,372" fill="#fff" fill-opacity=".6"/>
+    <g class="facegrp">
+      <circle cx="176" cy="366" r="34" fill="#FFCFA8" stroke="#E9B48C" stroke-width="5"/>
+      <circle cx="544" cy="366" r="34" fill="#FFCFA8" stroke="#E9B48C" stroke-width="5"/>
+      <circle cx="360" cy="360" r="190" fill="#FFDDBF" stroke="#E9B48C" stroke-width="6"/>
+      <ellipse class="nz-green" cx="360" cy="372" rx="160" ry="70" fill="#8EDB5C"/>
+      <path d="M172,334 C164,226 252,168 360,168 C470,168 560,228 548,334 C530,276 490,250 450,254 C428,222 380,216 352,236 C300,226 250,240 220,268 C196,286 180,306 172,334Z" fill="#3B2A20"/>
+      <g class="eyes-ok"><circle cx="292" cy="352" r="17" fill="#3B2A20"/><circle cx="428" cy="352" r="17" fill="#3B2A20"/><circle cx="298" cy="345" r="6" fill="#fff"/><circle cx="434" cy="345" r="6" fill="#fff"/></g>
+      <g class="eyes-bad" fill="none" stroke="#3B2A20" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M272,336 L304,352 L272,368"/><path d="M448,336 L416,352 L448,368"/></g>
+      <ellipse cx="258" cy="410" rx="22" ry="12" fill="#FF9DB0" opacity=".6"/><ellipse cx="462" cy="410" rx="22" ry="12" fill="#FF9DB0" opacity=".6"/>
+      <path d="M360,350 C338,392 324,418 330,434 C338,454 382,454 390,434 C396,418 382,392 360,350Z" fill="#FFC9A6" stroke="#E29E78" stroke-width="5"/>
+      <ellipse cx="347" cy="436" rx="7" ry="5" fill="#9C5A3C"/><ellipse cx="373" cy="436" rx="7" ry="5" fill="#9C5A3C"/>
+      <path class="mouth-ok" d="M318,488 Q360,518 402,488" fill="none" stroke="#8A3B2E" stroke-width="7" stroke-linecap="round"/>
+      <path class="mouth-bad" d="M314,496 Q326,482 338,496 Q350,510 362,496 Q374,482 386,496 Q398,510 410,496" fill="none" stroke="#8A3B2E" stroke-width="7" stroke-linecap="round"/>
+    </g>
+    <g data-in="3"><circle cx="360" cy="254" r="80" fill="#FFF7FA" fill-opacity=".94" stroke="#E0708F" stroke-width="5" stroke-dasharray="14 10"/></g>
+    <path class="signal" data-in="3" d="M612,250 C560,176 492,176 444,236"/>
+  </svg>
+  <div class="abs brain-box pop" data-in="3" data-svg="brain"></div>
+  <div class="abs nlabel pop" data-in="3" style="left:180px;top:176px;transition-delay:.3s">大脑</div>
+  <div class="abs" style="left:960px;top:236px;width:300px;height:340px" data-svg="toilet"></div>
+  <div class="abs zoom pop" data-in="2" style="left:610px;top:140px;width:260px;height:260px">
+    <div class="z-label">鼻子里面 🔍</div>
+    <div class="g" style="left:30px" data-svg="guard"></div>
+    <div class="g" style="left:82px" data-svg="guard"></div>
+    <div class="g" style="left:134px" data-svg="guard"></div>
+    <div class="g" style="left:186px" data-svg="guard"></div>
+    <div class="zmol" style="left:34px" data-svg="mini #A6D85B"></div>
+    <div class="zmol" style="left:138px;animation-delay:.8s" data-svg="mini #E8D44D"></div>
+    <div class="zmol" style="left:86px;animation-delay:1.6s" data-svg="mini #C9A0DC"></div>
+  </div>
+  <div class="abs nlabel pop" data-in="2" style="left:640px;top:404px;transition-delay:.3s">闻味小卫兵</div>
+  <div class="abs siren pop" data-in="4">🚨</div>
+  <div class="abs bubble alarm-bubble pop" data-in="4" style="transition-delay:.2s">警报！好臭！快躲开！</div>
+  <div class="abs nlabel pop" data-in="5" style="left:980px;top:150px;font-size:28px;border:4px solid #8DC63F">👃 一丁点儿也能闻到！</div>
+</section>
+
+<!-- ================= 第7幕：臭味保护你 ================= -->
+<section class="scene chapter" id="sc-protect">
+  <svg class="art" viewBox="0 0 1280 720">
+    <ellipse cx="500" cy="470" rx="260" ry="36" fill="#F2C58A" opacity=".6"/>
+  </svg>
+  <div class="abs" style="left:380px;top:200px;width:240px;height:252px"><div class="fill bob"><div class="fill host" data-svg="poop"></div></div>
+    <div class="fly-wrap pop" data-in="5">
+      <div class="fly-orbit"><div class="fill" data-svg="fly"></div></div>
+      <div class="fly-orbit o2"><div class="fill" data-svg="fly"></div></div>
+      <div class="fly-orbit o3"><div class="fill" data-svg="fly"></div></div>
+    </div>
+  </div>
+  <div class="abs shield pop" data-in="1" data-out="2" style="left:620px;top:150px">🛡️</div>
+  <div class="abs mag lft" data-in="2" data-out="5" style="left:560px;top:170px;width:330px;height:330px">
+    <div class="lens">
+      <div class="germ bobS" style="left:28px;top:40px" data-svg="bad"></div>
+      <div class="germ bobS" style="left:112px;top:84px;animation-delay:-.6s" data-svg="bad"></div>
+      <div class="germ bobS" style="left:46px;top:118px;width:54px;height:54px;animation-delay:-1.2s" data-svg="bad"></div>
+    </div>
+    <div class="handle"></div>
+    <div class="mlabel">坏细菌、病毒</div>
+  </div>
+  <div class="abs pop" data-in="3" style="left:110px;top:130px;width:230px;height:200px">
+    <div class="fill wob" data-svg="sign"></div>
+    <div class="warn-text"><span class="bubble red" style="font-size:30px">别碰我！</span></div>
+  </div>
+  <div class="abs rgt" data-in="4" data-out="5" style="left:960px;top:190px;width:230px;height:251px">
+    <div class="runlines">≡</div>
+    <div class="fill" data-svg="kid"></div>
+  </div>
+  <div class="abs nlabel pop" data-in="4" data-out="5" style="left:930px;top:470px;font-size:28px">我躲开！不生病！</div>
+  <div class="abs pop" data-in="5" style="left:950px;top:230px;width:240px;height:240px">
+    <div class="fill" data-svg="dome"></div>
+  </div>
+  <div class="abs nlabel pop" data-in="5" style="left:960px;top:480px;font-size:28px;border:4px solid #FF8A3D">食物要盖好！</div>
+</section>
+
+<!-- ================= 第8幕：冷知识 ================= -->
+<section class="scene chapter" id="sc-facts">
+  <svg class="art" viewBox="0 0 1280 720"><g id="stars"></g></svg>
+  <div class="abs facts-title dn" data-in="1">❄️ 冷知识时间 ❄️</div>
+  <div class="card c1" style="left:68px"><div class="card-inner">
+    <div class="front" style="background:linear-gradient(160deg,#5BB8F5,#2F7FD0)"><div class="emo">💧</div>粑粑里<br>有多少水？<div class="tapme">点我翻开</div></div>
+    <div class="back"><div class="big">约 3/4</div>都是水！<br>剩下的里面，<br>有很多是细菌。</div>
+  </div></div>
+  <div class="card c2" style="left:361px"><div class="card-inner">
+    <div class="front" style="background:linear-gradient(160deg,#C8925A,#8A5427)"><div class="emo">🎨</div>粑粑为什么<br>是棕色的？<div class="tapme">点我翻开</div></div>
+    <div class="back">胆汁里黄色的<br><b style="color:#D4A000">“胆红素”</b><br>被细菌变成了<br>棕色的<b style="color:#8A5427">“粪胆素”</b>！</div>
+  </div></div>
+  <div class="card c3" style="left:654px"><div class="card-inner">
+    <div class="front" style="background:linear-gradient(160deg,#FF8FB1,#D9487A)"><div class="emo">🌼</div>臭味分子<br>会变香吗？<div class="tapme">点我翻开</div></div>
+    <div class="back"><div class="big">会！</div>吲哚和粪臭素<br>很少很少的时候，<br>闻起来像花香，<br>茉莉花里就有。</div>
+  </div></div>
+  <div class="card c4" style="left:947px"><div class="card-inner">
+    <div class="front" style="background:linear-gradient(160deg,#9ED96B,#4E9A3E)"><div class="emo">💨</div>放屁<br>为什么也臭？<div class="tapme">点我翻开</div></div>
+    <div class="back">屁里<div class="big">99%</div>的气体都不臭！<br>让屁变臭的，<br>是不到1%的<br>含硫气体。</div>
+  </div></div>
+</section>
+
+<!-- ================= 第9幕：小测验 ================= -->
+<section class="scene chapter" id="sc-quiz">
+  <div class="abs quiz-box" data-out="5">
+    <div class="q-num" id="qNum">第 1 题</div>
+    <div class="q-text" id="qText"></div>
+    <div class="q-stars" id="qStars"></div>
+  </div>
+  <div class="abs q-opts" data-out="5">
+    <button class="opt"></button><button class="opt"></button><button class="opt"></button>
+  </div>
+  <div class="abs" data-out="5"><div class="abs q-feed" id="qFeed"></div></div>
+  <div class="abs quiz-host" id="quizHost"><div class="fill host" data-svg="poop"></div></div>
+  <div class="abs q-result pop" data-in="5">
+    <div class="medal">🏅</div>
+    <div class="rtitle">粑粑小博士</div>
+    <div class="rstars" id="rStars"></div>
+    <div class="rtext" id="rText"></div>
+    <button class="small-btn" id="quizAgain">⟲ 再答一次</button>
+  </div>
+</section>
+
+<!-- ================= 第10幕：拜拜噗噗 ================= -->
+<section class="scene chapter" id="sc-bye">
+  <svg class="art" viewBox="0 0 1280 720">
+    <rect x="0" y="520" width="1280" height="200" fill="#CDE6F5"/>
+    <line x1="0" y1="520" x2="1280" y2="520" stroke="#A9CFE6" stroke-width="6"/>
+  </svg>
+  <div class="abs tips">
+    <div class="tip pop" data-in="3">💧 多喝水</div>
+    <div class="tip pop" data-in="3" style="transition-delay:.3s">🥦 多吃蔬菜</div>
+    <div class="tip pop" data-in="3" style="transition-delay:.6s">🍎 多吃水果</div>
+    <div class="tip pop" data-in="3" style="transition-delay:.9s">🚽 想拉别憋着</div>
+  </div>
+  <div class="abs" id="byeToilet" style="left:110px;top:196px;width:300px;height:340px" data-svg="toilet"></div>
+  <div class="abs" style="left:420px;top:360px;width:160px;height:168px"><div class="fill dive-wrap"><div class="fill host" data-svg="poop"></div></div></div>
+  <div class="abs nlabel pop" data-in="1" data-out="2" style="left:150px;top:150px;font-size:30px;border:4px solid #5BB8F0">哗啦啦~冲干净！</div>
+  <div class="abs" style="left:860px;top:220px;width:330px;height:330px">
+    <div class="fill" data-svg="sink"></div>
+    <div class="abs pop" data-in="2" style="left:0;top:0;width:330px;height:330px">
+      <div class="abs hands">🙌</div>
+      <div class="soapbub" style="left:120px;top:150px;width:26px;height:26px"></div>
+      <div class="soapbub" style="left:200px;top:140px;width:20px;height:20px;animation-delay:.6s"></div>
+      <div class="soapbub" style="left:160px;top:160px;width:32px;height:32px;animation-delay:1.2s"></div>
+      <div class="soapbub" style="left:100px;top:120px;width:18px;height:18px;animation-delay:1.8s"></div>
+      <div class="abs" style="left:-40px;top:150px;font-size:56px">🧼</div>
+      <div class="abs timer-badge">⏱️ 搓 20 秒 = 🎂🎂</div>
+    </div>
+  </div>
+  <div class="abs end-panel pop" data-in="4" style="transition-delay:3.6s">
+    <div class="etitle">🎉 全剧终 🎉</div>
+    <div class="esub">谢谢你陪噗噗去探险！</div>
+    <button class="small-btn" id="againBtn" style="background:#FF8A3D;box-shadow:0 5px 0 #C95A14">⟲ 再看一遍</button>
+    <button class="small-btn" id="homeBtn2">🏠 回到封面</button>
+  </div>
+</section>
+
+<!-- ================= 界面 ================= -->
+<div id="topbar">
+  <div id="chapter">第1站 · 我是噗噗</div>
+  <div id="dots"></div>
+  <div id="tools">
+    <button class="tbtn" id="bVoice" title="朗读 开/关"><span class="ico">🗣️</span>朗读</button>
+    <button class="tbtn" id="bSfx" title="音效 开/关"><span class="ico">🔔</span>音效</button>
+    <button class="tbtn" id="bAuto" title="自动播放 / 暂停"><span class="ico">⏸️</span>暂停</button>
+    <button class="tbtn" id="bFull" title="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="tbtn" id="bHome" title="回到封面">🏠</button>
+  </div>
+</div>
+<div id="subbar">
+  <div id="avatar"><div class="host" data-svg="poop"></div></div>
+  <div id="subtext"></div>
+  <div id="navs"><button class="nav" id="prev" title="上一步（←）">◀</button><button class="nav" id="next" title="下一步（→ / 空格）">▶</button></div>
+</div>
+<div id="err"></div>
+</div>
+<script>
+(function(){
+'use strict';
+var DEBUG=/debug/.test(location.hash);
+window.addEventListener('error',function(e){var d=document.getElementById('err');if(!d)return;d.textContent+=(e.message||e)+' @'+(e.lineno||'')+':'+(e.colno||'')+'\n';if(DEBUG)d.style.display='block';});
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var stage=$('#stage');
+var SCALE=1;
+function fit(){
+  var vv=window.visualViewport,w=(vv&&vv.width)||window.innerWidth,h=(vv&&vv.height)||window.innerHeight;
+  SCALE=Math.min(w/1280,h/720);stage.style.transform='scale('+SCALE+')';
+}
+window.addEventListener('resize',fit);
+window.addEventListener('orientationchange',function(){setTimeout(fit,300);});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
+fit();
+
+/* =====================================================
+   美术工厂：生成各种角色的 SVG
+   ===================================================== */
+var ART={};
+ART.poop=function(){return ''+
+'<svg class="poop" viewBox="0 0 200 210">'+
+'<ellipse cx="100" cy="197" rx="76" ry="9" fill="rgba(0,0,0,.16)"/>'+
+'<g class="p-body">'+
+'<g class="p-arm-l"><path d="M32,156 Q14,164 8,182" fill="none" stroke="#5E3514" stroke-width="13" stroke-linecap="round"/><path d="M32,156 Q14,164 8,182" fill="none" stroke="#8A5427" stroke-width="7" stroke-linecap="round"/></g>'+
+'<g class="p-arm-r"><path d="M168,150 Q188,136 192,114" fill="none" stroke="#5E3514" stroke-width="13" stroke-linecap="round"/><path d="M168,150 Q188,136 192,114" fill="none" stroke="#8A5427" stroke-width="7" stroke-linecap="round"/></g>'+
+'<rect x="18" y="128" width="164" height="60" rx="30" fill="#8A5427" stroke="#5E3514" stroke-width="4"/>'+
+'<rect x="38" y="84" width="124" height="54" rx="27" fill="#9C6333" stroke="#5E3514" stroke-width="4"/>'+
+'<rect x="60" y="47" width="80" height="45" rx="22.5" fill="#AE7442" stroke="#5E3514" stroke-width="4"/>'+
+'<path d="M92,50 C88,30 108,24 116,8 C124,26 122,40 112,50 Z" fill="#AE7442" stroke="#5E3514" stroke-width="4" stroke-linejoin="round"/>'+
+'<ellipse cx="80" cy="60" rx="10" ry="4.5" fill="#fff" opacity=".35"/>'+
+'<ellipse cx="58" cy="97" rx="11" ry="5" fill="#fff" opacity=".3"/>'+
+'<ellipse cx="34" cy="160" rx="6" ry="10" fill="#fff" opacity=".22"/>'+
+'<g class="p-eye"><circle cx="78" cy="110" r="15" fill="#fff" stroke="#3A1F0B" stroke-width="3"/><circle cx="81" cy="112" r="8" fill="#2A1606"/><circle cx="84" cy="108" r="3" fill="#fff"/></g>'+
+'<g class="p-eye"><circle cx="122" cy="110" r="15" fill="#fff" stroke="#3A1F0B" stroke-width="3"/><circle cx="125" cy="112" r="8" fill="#2A1606"/><circle cx="128" cy="108" r="3" fill="#fff"/></g>'+
+'<ellipse cx="52" cy="148" rx="12" ry="7" fill="#FF8FA3" opacity=".75"/>'+
+'<ellipse cx="148" cy="148" rx="12" ry="7" fill="#FF8FA3" opacity=".75"/>'+
+'<g class="p-mouth"><path d="M84,142 Q100,174 116,142 Z" fill="#4A2108" stroke="#3A1F0B" stroke-width="3" stroke-linejoin="round"/><path d="M91,151 Q100,160 109,151 Q100,147 91,151Z" fill="#FF7B8E"/></g>'+
+'<path class="p-sweat" d="M160,62 Q149,82 160,89 Q171,82 160,62Z" fill="#7CCBFF" stroke="#3E9FE0" stroke-width="2"/>'+
+'</g></svg>';};
+
+ART.kid=function(){return ''+
+'<svg class="kid" viewBox="0 0 220 240">'+
+'<circle cx="28" cy="122" r="17" fill="#FFCFA8" stroke="#E9B48C" stroke-width="3"/>'+
+'<circle cx="192" cy="122" r="17" fill="#FFCFA8" stroke="#E9B48C" stroke-width="3"/>'+
+'<circle cx="110" cy="122" r="86" fill="#FFDDBF" stroke="#E9B48C" stroke-width="4"/>'+
+'<ellipse cx="110" cy="124" rx="74" ry="34" fill="#8EDB5C" opacity=".32"/>'+
+'<path d="M26,112 C24,48 68,26 110,26 C156,26 198,50 194,112 C184,84 162,72 140,74 C130,58 98,56 86,72 C62,70 40,86 26,112Z" fill="#3B2A20"/>'+
+'<path d="M60,106 L84,118 L60,130" fill="none" stroke="#3B2A20" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'+
+'<path d="M160,106 L136,118 L160,130" fill="none" stroke="#3B2A20" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'+
+'<ellipse cx="62" cy="154" rx="13" ry="8" fill="#FF9DB0" opacity=".65"/>'+
+'<ellipse cx="158" cy="154" rx="13" ry="8" fill="#FF9DB0" opacity=".65"/>'+
+'<path d="M84,186 Q97,176 110,186 Q123,196 136,186" fill="none" stroke="#8A3B2E" stroke-width="5" stroke-linecap="round"/>'+
+'<path d="M116,150 Q150,178 178,236" fill="none" stroke="#E9B48C" stroke-width="30" stroke-linecap="round"/>'+
+'<path d="M116,150 Q150,178 178,236" fill="none" stroke="#FFCFA8" stroke-width="24" stroke-linecap="round"/>'+
+'<path d="M96,130 Q96,122 104,122 L120,124 Q128,126 127,136 L126,154 Q124,163 114,162 L104,161 Q95,160 95,150 Z" fill="#FFCFA8" stroke="#E9B48C" stroke-width="3" stroke-linejoin="round"/>'+
+'<path d="M98,133 L124,135 M97,143 L125,145" stroke="#E9B48C" stroke-width="3" stroke-linecap="round"/>'+
+'<path d="M190,64 Q179,85 190,92 Q201,85 190,64Z" fill="#7CCBFF" stroke="#3E9FE0" stroke-width="2"/>'+
+'</svg>';};
+
+var BUGC={g:['#7ED957','#3E9B2B'],p:['#B98CFF','#7A4FC7'],b:['#62C8FF','#2A8BC7'],o:['#FFB547','#D9861A'],k:['#FF86B5','#D4518A'],y:['#FFE066','#C9A21A']};
+function bugFace(cx,cy,s){
+  return '<g><circle cx="'+(cx-12*s)+'" cy="'+cy+'" r="'+(8*s)+'" fill="#fff" stroke="#333" stroke-width="2"/>'+
+  '<circle cx="'+(cx-10.5*s)+'" cy="'+(cy+1*s)+'" r="'+(4*s)+'" fill="#222"/>'+
+  '<circle cx="'+(cx+12*s)+'" cy="'+cy+'" r="'+(8*s)+'" fill="#fff" stroke="#333" stroke-width="2"/>'+
+  '<circle cx="'+(cx+13.5*s)+'" cy="'+(cy+1*s)+'" r="'+(4*s)+'" fill="#222"/>'+
+  '<path class="b-mouth" d="M'+(cx-8*s)+','+(cy+12*s)+' Q'+cx+','+(cy+22*s)+' '+(cx+8*s)+','+(cy+12*s)+' Z" fill="#7A2430" stroke="#333" stroke-width="2" stroke-linejoin="round"/></g>';
+}
+ART.bug=function(kind,col){
+  var c=BUGC[col]||BUGC.g,f=c[0],s=c[1],i,a,out;
+  if(kind==='ball'){
+    out='<svg class="bug" viewBox="0 0 120 120"><g stroke="'+s+'" stroke-width="4" stroke-linecap="round">';
+    for(i=0;i<12;i++){a=i*Math.PI/6;out+='<line x1="'+(60+44*Math.cos(a)).toFixed(1)+'" y1="'+(60+44*Math.sin(a)).toFixed(1)+'" x2="'+(60+55*Math.cos(a)).toFixed(1)+'" y2="'+(60+55*Math.sin(a)).toFixed(1)+'"/>';}
+    return out+'</g><circle cx="60" cy="60" r="44" fill="'+f+'" stroke="'+s+'" stroke-width="4"/><ellipse cx="44" cy="38" rx="12" ry="6" fill="#fff" opacity=".45"/>'+bugFace(60,58,1.25)+'</svg>';
+  }
+  if(kind==='rod'){
+    return '<svg class="bug" viewBox="0 0 180 110"><path d="M130,55 q12,-16 24,0 t24,0" fill="none" stroke="'+s+'" stroke-width="5" stroke-linecap="round"/>'+
+    '<rect x="8" y="22" width="126" height="66" rx="33" fill="'+f+'" stroke="'+s+'" stroke-width="4"/><ellipse cx="44" cy="36" rx="16" ry="6" fill="#fff" opacity=".45"/>'+bugFace(62,52,1.2)+'</svg>';
+  }
+  if(kind==='spiral'){
+    var d='M30,56 C44,18 64,18 80,56 S116,96 132,58 S164,20 176,48';
+    return '<svg class="bug" viewBox="0 0 190 110"><path d="'+d+'" fill="none" stroke="'+s+'" stroke-width="28" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="'+f+'" stroke-width="20" stroke-linecap="round"/>'+
+    '<circle cx="32" cy="54" r="26" fill="'+f+'" stroke="'+s+'" stroke-width="4"/>'+bugFace(32,50,.85)+'</svg>';
+  }
+  out='<svg class="bug" viewBox="0 0 170 80">';
+  [30,85,140].forEach(function(x){out+='<circle cx="'+x+'" cy="40" r="28" fill="'+f+'" stroke="'+s+'" stroke-width="4"/>';});
+  return out+bugFace(85,36,.9)+'</svg>';
+};
+ART.bad=function(){
+  var pts=[],i,a,r;
+  for(i=0;i<24;i++){a=i*Math.PI/12;r=i%2?40:55;pts.push((60+r*Math.cos(a)).toFixed(1)+','+(60+r*Math.sin(a)).toFixed(1));}
+  return '<svg class="bad" viewBox="0 0 120 120"><polygon points="'+pts.join(' ')+'" fill="#8E5BC8" stroke="#4E2A7A" stroke-width="4" stroke-linejoin="round"/>'+
+  '<path d="M36,44 L54,53 M84,44 L66,53" stroke="#2B1240" stroke-width="5" stroke-linecap="round"/>'+
+  '<circle cx="47" cy="61" r="8" fill="#FFE14D"/><circle cx="73" cy="61" r="8" fill="#FFE14D"/><circle cx="48" cy="62" r="3.5" fill="#2B1240"/><circle cx="72" cy="62" r="3.5" fill="#2B1240"/>'+
+  '<path d="M42,82 L50,75 L58,82 L66,75 L74,82" fill="none" stroke="#2B1240" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+};
+ART.fly=function(){return '<svg class="flysvg" viewBox="0 0 60 50">'+
+'<ellipse class="wing" cx="24" cy="16" rx="9" ry="14" fill="rgba(210,240,255,.85)" stroke="#8fb9cc" stroke-width="2"/>'+
+'<ellipse class="wing" cx="36" cy="14" rx="9" ry="14" fill="rgba(210,240,255,.85)" stroke="#8fb9cc" stroke-width="2"/>'+
+'<path d="M20,36 l-6,8 M30,38 l0,9 M40,36 l6,8" stroke="#222" stroke-width="2.5" stroke-linecap="round"/>'+
+'<ellipse cx="28" cy="31" rx="15" ry="10" fill="#2E2E2E"/><circle cx="45" cy="28" r="8" fill="#1E1E1E"/><circle cx="48" cy="25" r="3.5" fill="#E53935"/></svg>';};
+ART.stink=function(){return '<svg class="stink" viewBox="0 0 120 90"><path d="M25,85 C10,70 40,60 25,45 C10,30 40,20 25,5"/><path d="M60,85 C45,70 75,60 60,45 C45,30 75,20 60,5"/><path d="M95,85 C80,70 110,60 95,45 C80,30 110,20 95,5"/></svg>';};
+ART.mini=function(col){return '<svg viewBox="0 0 60 50"><path d="M14,42 C2,42 2,27 12,25 C10,12 25,6 31,15 C37,4 53,8 50,21 C60,23 58,42 46,42Z" fill="'+(col||'#A6D85B')+'" stroke="rgba(0,0,0,.28)" stroke-width="3"/>'+
+'<circle cx="24" cy="28" r="3.2" fill="#333"/><circle cx="36" cy="28" r="3.2" fill="#333"/><path d="M25,34 Q30,38 35,34" stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';};
+ART.cloud=function(){return '<svg viewBox="0 0 600 380"><path d="M120,330 C40,330 20,250 80,226 C50,160 120,110 180,140 C200,60 320,40 360,110 C410,50 520,80 510,170 C590,190 590,320 500,330 Z" fill="#B9E07A" stroke="#7FB03A" stroke-width="10" stroke-linejoin="round" opacity=".92"/>'+
+'<path d="M150,300 C110,300 100,260 130,248" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".5"/></svg>';};
+ART.h2s=function(){return '<svg class="mol" viewBox="0 0 200 180">'+
+'<line x1="100" y1="108" x2="56" y2="58" stroke="#C9B04A" stroke-width="10" stroke-linecap="round"/>'+
+'<line x1="100" y1="108" x2="144" y2="58" stroke="#C9B04A" stroke-width="10" stroke-linecap="round"/>'+
+'<circle cx="56" cy="56" r="25" fill="#fff" stroke="#B9B9C9" stroke-width="4"/><text x="56" y="65" class="atom">H</text>'+
+'<circle cx="144" cy="56" r="25" fill="#fff" stroke="#B9B9C9" stroke-width="4"/><text x="144" y="65" class="atom">H</text>'+
+'<circle cx="100" cy="112" r="52" fill="#FFD84D" stroke="#D1A71C" stroke-width="5"/>'+
+'<ellipse cx="80" cy="86" rx="14" ry="7" fill="#fff" opacity=".55"/>'+
+'<path d="M72,106 Q82,97 92,106" fill="none" stroke="#5A3A00" stroke-width="5" stroke-linecap="round"/>'+
+'<path d="M108,106 Q118,97 128,106" fill="none" stroke="#5A3A00" stroke-width="5" stroke-linecap="round"/>'+
+'<path d="M80,122 Q100,146 120,122 Z" fill="#6B3A0A" stroke="#5A3A00" stroke-width="3" stroke-linejoin="round"/>'+
+'<text x="100" y="158" class="atom" style="fill:#9A7A10;font-size:20px">S</text></svg>';};
+ART.indole=function(tail){
+  var hex='70,60 104.6,80 104.6,120 70,140 35.4,120 35.4,80',pen='104.6,80 142.7,67.6 166.2,100 142.7,132.4 104.6,120';
+  var col=tail?['#BFC25A','#7F8228']:['#D09A62','#8A5A2B'];
+  return '<svg class="mol" viewBox="0 0 200 180">'+
+  (tail?'<line x1="142.7" y1="67.6" x2="153" y2="34" stroke="#7E858C" stroke-width="8" stroke-linecap="round"/><circle cx="155" cy="28" r="14" fill="#9AA0A6" stroke="#6E747A" stroke-width="3"/><text x="155" y="33" class="atom sm">C</text>':'')+
+  '<polygon points="'+pen+'" fill="'+col[0]+'" stroke="'+col[1]+'" stroke-width="5" stroke-linejoin="round"/>'+
+  '<polygon points="'+hex+'" fill="'+col[0]+'" stroke="'+col[1]+'" stroke-width="5" stroke-linejoin="round"/>'+
+  '<circle cx="142.7" cy="132.4" r="12" fill="#6FA8FF" stroke="#3A6FC4" stroke-width="3"/><text x="142.7" y="137.5" class="atom sm">N</text>'+
+  '<circle cx="58" cy="94" r="7" fill="#fff" stroke="#333" stroke-width="2"/><circle cx="82" cy="94" r="7" fill="#fff" stroke="#333" stroke-width="2"/>'+
+  '<circle cx="59.5" cy="95" r="3.5" fill="#222"/><circle cx="83.5" cy="95" r="3.5" fill="#222"/>'+
+  '<path d="M58,110 Q64,118 70,110 Q76,118 82,110" fill="none" stroke="#3A2410" stroke-width="3.5" stroke-linecap="round"/>'+
+  '</svg>';
+};
+ART.skatole=function(){return ART.indole(true);};
+ART.mt=function(){return '<svg class="mol" viewBox="0 0 200 180">'+
+'<g stroke="#9AA3AD" stroke-width="7" stroke-linecap="round"><line x1="58" y1="100" x2="22" y2="100"/><line x1="58" y1="100" x2="40" y2="69"/><line x1="58" y1="100" x2="40" y2="131"/></g>'+
+'<line x1="58" y1="100" x2="118" y2="104" stroke="#8D99A6" stroke-width="10"/>'+
+'<line x1="122" y1="104" x2="162" y2="56" stroke="#C9B04A" stroke-width="9" stroke-linecap="round"/>'+
+'<circle cx="20" cy="100" r="12" fill="#fff" stroke="#B9B9C9" stroke-width="3"/><circle cx="39" cy="67" r="12" fill="#fff" stroke="#B9B9C9" stroke-width="3"/><circle cx="39" cy="133" r="12" fill="#fff" stroke="#B9B9C9" stroke-width="3"/>'+
+'<circle cx="58" cy="100" r="26" fill="#8D99A6" stroke="#5B6672" stroke-width="4"/><text x="58" y="109" class="atom" style="fill:#fff">C</text>'+
+'<circle cx="162" cy="54" r="18" fill="#fff" stroke="#B9B9C9" stroke-width="4"/><text x="162" y="62" class="atom" style="font-size:20px">H</text>'+
+'<circle cx="124" cy="106" r="44" fill="#FFD84D" stroke="#D1A71C" stroke-width="5"/>'+
+'<ellipse cx="108" cy="86" rx="12" ry="6" fill="#fff" opacity=".55"/>'+
+'<circle cx="112" cy="102" r="6" fill="#333"/><circle cx="138" cy="102" r="6" fill="#333"/>'+
+'<path d="M110,122 Q117,116 124,122 Q131,128 138,122" fill="none" stroke="#5A3A00" stroke-width="4" stroke-linecap="round"/>'+
+'<text x="124" y="146" class="atom" style="fill:#9A7A10;font-size:18px">S</text></svg>';};
+ART.toilet=function(){return '<svg class="toilet" viewBox="0 0 300 340">'+
+'<rect x="176" y="24" width="104" height="160" rx="18" fill="#FFFFFF" stroke="#8FAAC0" stroke-width="5"/>'+
+'<rect x="232" y="44" width="34" height="11" rx="5.5" fill="#B8C9D8" stroke="#8FAAC0" stroke-width="3"/>'+
+'<path d="M18,172 L254,172 C254,236 224,262 180,272 L176,318 L96,318 L100,272 C52,262 18,236 18,172Z" fill="#FFFFFF" stroke="#8FAAC0" stroke-width="5" stroke-linejoin="round"/>'+
+'<path d="M40,200 C60,240 110,256 150,254" fill="none" stroke="#E3EDF5" stroke-width="8" stroke-linecap="round"/>'+
+'<ellipse cx="136" cy="172" rx="120" ry="24" fill="#EEF4F9" stroke="#8FAAC0" stroke-width="5"/>'+
+'<ellipse class="water" cx="136" cy="174" rx="92" ry="14" fill="#9AD8FF"/>'+
+'<g class="swirl"><ellipse cx="136" cy="174" rx="62" ry="9" fill="none" stroke="#4FAEEA" stroke-width="4" stroke-dasharray="30 22"/><ellipse cx="136" cy="174" rx="30" ry="5" fill="none" stroke="#2E8FD0" stroke-width="3" stroke-dasharray="16 10"/></g>'+
+'<rect x="84" y="312" width="104" height="20" rx="9" fill="#E6EEF5" stroke="#8FAAC0" stroke-width="4"/></svg>';};
+ART.brain=function(){return '<svg class="brain" viewBox="0 0 220 160">'+
+'<path d="M42,118 C12,110 10,72 34,62 C28,32 66,16 88,30 C98,10 136,8 148,28 C172,14 208,36 196,66 C216,80 208,118 182,120 C178,146 142,152 126,136 C110,154 72,152 66,132 C54,138 42,130 42,118Z" fill="#FFB3C7" stroke="#E0708F" stroke-width="6" stroke-linejoin="round"/>'+
+'<path d="M58,66 C70,56 82,68 94,58 M122,44 C134,54 148,42 160,52 M154,96 C166,88 178,100 188,90 M54,98 C66,90 76,102 90,94 M110,28 C108,44 116,56 112,70" fill="none" stroke="#E0708F" stroke-width="5" stroke-linecap="round"/>'+
+'<g class="br-ok"><circle cx="94" cy="92" r="8" fill="#5A2035"/><circle cx="132" cy="92" r="8" fill="#5A2035"/><path d="M100,110 Q113,122 126,110" fill="none" stroke="#5A2035" stroke-width="5" stroke-linecap="round"/></g>'+
+'<g class="br-bad" fill="none" stroke="#5A2035" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M84,82 L100,92 L84,102"/><path d="M142,82 L126,92 L142,102"/><path d="M98,116 Q106,108 113,116 Q120,124 128,116"/></g></svg>';};
+ART.guard=function(){return '<svg class="guardsvg" viewBox="0 0 80 110">'+
+'<path d="M40,48 L40,26 M40,32 L24,10 M40,32 L56,10" stroke="#3A87C8" stroke-width="5" stroke-linecap="round" fill="none"/>'+
+'<circle class="tip" cx="24" cy="10" r="6" fill="#FFD23F"/><circle class="tip" cx="56" cy="10" r="6" fill="#FFD23F"/>'+
+'<path d="M12,104 L12,68 C12,52 24,46 40,46 C56,46 68,52 68,68 L68,104 Z" fill="#8FD3FF" stroke="#3A87C8" stroke-width="4"/>'+
+'<circle cx="31" cy="68" r="4.5" fill="#1D3F66"/><circle cx="49" cy="68" r="4.5" fill="#1D3F66"/><path d="M32,80 Q40,86 48,80" fill="none" stroke="#1D3F66" stroke-width="3" stroke-linecap="round"/></svg>';};
+ART.sign=function(){return '<svg viewBox="0 0 230 200">'+
+'<rect x="106" y="150" width="18" height="50" fill="#8A5A3B"/>'+
+'<path d="M115,12 L218,178 L12,178 Z" fill="#FFD23F" stroke="#3A2A10" stroke-width="10" stroke-linejoin="round"/>'+
+'<rect x="106" y="62" width="18" height="66" rx="9" fill="#3A2A10"/><circle cx="115" cy="150" r="11" fill="#3A2A10"/></svg>';};
+ART.dome=function(){return '<svg viewBox="0 0 240 240">'+
+'<ellipse cx="120" cy="196" rx="112" ry="20" fill="#E0E0E0" stroke="#9E9E9E" stroke-width="5"/>'+
+'<text x="120" y="182" text-anchor="middle" font-size="84">🍰</text>'+
+'<path d="M20,192 C20,70 220,70 220,192" fill="rgba(190,225,255,.45)" stroke="#6FA8D8" stroke-width="6"/>'+
+'<path d="M60,120 C70,100 90,90 110,86" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".8"/>'+
+'<circle cx="120" cy="76" r="12" fill="#6FA8D8"/></svg>';};
+ART.sink=function(){return '<svg viewBox="0 0 330 330">'+
+'<rect x="226" y="26" width="34" height="74" rx="9" fill="#B8C4D0" stroke="#7D8C9B" stroke-width="4"/>'+
+'<path d="M243,40 L172,40 Q152,40 152,60 L152,80" fill="none" stroke="#7D8C9B" stroke-width="28" stroke-linecap="round"/>'+
+'<path d="M243,40 L172,40 Q152,40 152,60 L152,80" fill="none" stroke="#CBD5DF" stroke-width="17" stroke-linecap="round"/>'+
+'<circle cx="243" cy="20" r="15" fill="#FF6B6B" stroke="#C94848" stroke-width="3"/>'+
+'<rect x="144" y="88" width="16" height="118" rx="8" fill="#8FD3FF" opacity=".85"/>'+
+'<path d="M22,200 L308,200 Q298,300 165,306 Q32,300 22,200Z" fill="#FFFFFF" stroke="#8FAAC0" stroke-width="6" stroke-linejoin="round"/>'+
+'<rect x="10" y="186" width="310" height="24" rx="12" fill="#F1F6FA" stroke="#8FAAC0" stroke-width="5"/>'+
+'<ellipse cx="165" cy="214" rx="118" ry="9" fill="#BFE6FF"/>'+
+'<rect x="138" y="300" width="54" height="30" fill="#D6E1EA" stroke="#8FAAC0" stroke-width="4"/></svg>';};
+
+/* 冷知识卡片：内容包一层，避免在 flex 布局里被拆行 */
+$$('#sc-facts .front,#sc-facts .back').forEach(function(el){el.innerHTML='<div>'+el.innerHTML+'</div>';});
+/* 把美术插入页面 */
+$$('[data-svg]').forEach(function(el){
+  var p=el.getAttribute('data-svg').split(' ');var f=ART[p[0]];
+  if(f) el.insertAdjacentHTML('beforeend',f.apply(null,p.slice(1)));
+});
+/* 封面标题 */
+(function(){
+  var t='屎粑粑为什么是臭的？',h='';
+  for(var i=0;i<t.length;i++){h+='<span style="--i:'+i+'"'+(t[i]==='臭'?' class="hl"':'')+'>'+t[i]+'</span>';}
+  $('#title').innerHTML=h;
+  var r='',a0,a1;
+  for(i=0;i<16;i++){a0=(i*22.5-5)*Math.PI/180;a1=(i*22.5+5)*Math.PI/180;
+    r+='<polygon points="640,400 '+(640+1300*Math.cos(a0)).toFixed(0)+','+(400+1300*Math.sin(a0)).toFixed(0)+' '+(640+1300*Math.cos(a1)).toFixed(0)+','+(400+1300*Math.sin(a1)).toFixed(0)+'" fill="#fff"/>';}
+  $('#rays').innerHTML=r;
+  var s='';
+  for(i=0;i<46;i++){s+='<circle cx="'+(Math.random()*1280).toFixed(0)+'" cy="'+(Math.random()*600).toFixed(0)+'" r="'+(1+Math.random()*2.6).toFixed(1)+'" fill="#fff" opacity="'+(.3+Math.random()*.6).toFixed(2)+'"/>';}
+  $('#stars').innerHTML=s;
+})();
+
+/* =====================================================
+   音效：用 Web Audio 现场合成
+   ===================================================== */
+var SFX={ctx:null,master:null,on:true,
+  init:function(){
+    try{
+      /* iPad/iPhone：静音模式下也让音效响（Safari 支持 audioSession 时） */
+      if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';
+    }catch(e){}
+    try{
+      if(!this.ctx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;this.ctx=new AC();this.master=this.ctx.createGain();this.master.gain.value=.6;this.master.connect(this.ctx.destination);}
+      if(this.ctx.state==='suspended')this.ctx.resume();
+    }catch(e){}
+  },
+  ok:function(){return this.on&&this.ctx&&this.ctx.state==='running';},
+  tone:function(f,d,o){
+    if(!this.ok())return;o=o||{};
+    var c=this.ctx,t=c.currentTime+(o.at||0),osc=c.createOscillator(),g=c.createGain(),v=o.vol||.2;
+    osc.type=o.type||'sine';osc.frequency.setValueAtTime(f,t);
+    if(o.to)osc.frequency.exponentialRampToValueAtTime(o.to,t+d);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(o.attack||.01));g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    osc.connect(g);g.connect(this.master);osc.start(t);osc.stop(t+d+.05);
+  },
+  noise:function(d,o){
+    if(!this.ok())return;o=o||{};
+    var c=this.ctx,t=c.currentTime+(o.at||0),len=Math.ceil(c.sampleRate*d),buf=c.createBuffer(1,len,c.sampleRate),data=buf.getChannelData(0),i;
+    for(i=0;i<len;i++)data[i]=Math.random()*2-1;
+    var src=c.createBufferSource();src.buffer=buf;
+    var fl=c.createBiquadFilter();fl.type=o.type||'lowpass';fl.frequency.setValueAtTime(o.f||1000,t);if(o.f2)fl.frequency.exponentialRampToValueAtTime(o.f2,t+d);fl.Q.value=o.q||1;
+    var g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.vol||.2,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    src.connect(fl);fl.connect(g);g.connect(this.master);src.start(t);src.stop(t+d+.05);
+  },
+  fart:function(d,p,vol){
+    if(!this.ok())return;d=d||.7;p=p||95;vol=vol||.32;
+    var c=this.ctx,t=c.currentTime;
+    var o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(p*1.25,t);o.frequency.exponentialRampToValueAtTime(p*.7,t+d);
+    var wob=c.createOscillator();wob.frequency.value=6+Math.random()*4;var wg=c.createGain();wg.gain.value=p*.14;wob.connect(wg);wg.connect(o.frequency);
+    var am=c.createGain();am.gain.value=.55;var lfo=c.createOscillator();lfo.type='square';lfo.frequency.setValueAtTime(26,t);lfo.frequency.linearRampToValueAtTime(14,t+d);var lg=c.createGain();lg.gain.value=.45;lfo.connect(lg);lg.connect(am.gain);
+    var fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(1100,t);fl.frequency.exponentialRampToValueAtTime(320,t+d);fl.Q.value=3;
+    var env=c.createGain();env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(vol,t+.03);env.gain.setValueAtTime(vol,t+d*.55);env.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(am);am.connect(fl);fl.connect(env);env.connect(this.master);
+    [o,wob,lfo].forEach(function(n){n.start(t);n.stop(t+d+.05);});
+  },
+  pop:function(){this.tone(480,.13,{to:1150,vol:.25});},
+  boing:function(){this.tone(160,.5,{to:560,vol:.2,type:'triangle'});this.tone(560,.3,{to:300,vol:.12,type:'triangle',at:.25});},
+  ding:function(){this.tone(880,.2,{vol:.22});this.tone(1318,.4,{vol:.22,at:.12});},
+  tada:function(){var s=this;[523,659,784,1046].forEach(function(f,i){s.tone(f,.35,{vol:.16,at:i*.1,type:'triangle'});});},
+  buzz:function(){this.tone(150,.35,{type:'square',vol:.06});this.tone(140,.35,{type:'square',vol:.06,at:.06});},
+  gulp:function(){this.tone(380,.16,{to:110,vol:.3});},
+  chomp:function(){this.noise(.07,{vol:.25,type:'bandpass',f:700+Math.random()*500,q:2});},
+  whoosh:function(){this.noise(.5,{vol:.1,type:'bandpass',f:400,f2:2600,q:1.2});},
+  sparkle:function(){var s=this;[1318,1568,2093,2637].forEach(function(f,i){s.tone(f,.22,{vol:.07,at:i*.07});});},
+  flush:function(){this.noise(1.9,{vol:.25,type:'lowpass',f:2600,f2:280,q:.7});this.noise(1.3,{vol:.12,at:.3,type:'bandpass',f:700,f2:200,q:2});},
+  bubble:function(){this.tone(400+Math.random()*500,.1,{to:1500,vol:.08});},
+  alarm:function(){for(var i=0;i<3;i++){this.tone(880,.22,{type:'square',vol:.05,at:i*.45});this.tone(660,.22,{type:'square',vol:.05,at:i*.45+.22});}},
+  zap:function(){this.tone(1300,.15,{to:300,type:'sawtooth',vol:.06});},
+  flyBuzz:function(){
+    if(!this.ok())return;var c=this.ctx,t=c.currentTime,d=1.6;
+    var o=c.createOscillator();o.type='sawtooth';o.frequency.value=210;
+    var v=c.createOscillator();v.frequency.value=9;var vg=c.createGain();vg.gain.value=35;v.connect(vg);vg.connect(o.frequency);
+    var fl=c.createBiquadFilter();fl.type='bandpass';fl.frequency.value=900;fl.Q.value=1.5;
+    var g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.08,t+.15);g.gain.setValueAtTime(.08,t+d-.3);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(fl);fl.connect(g);g.connect(this.master);o.start(t);v.start(t);o.stop(t+d+.05);v.stop(t+d+.05);
+  }
+};
+
+/* =====================================================
+   朗读：浏览器自带的中文语音
+   ===================================================== */
+var TTS={on:true,ok:('speechSynthesis' in window)&&typeof window.SpeechSynthesisUtterance!=='undefined',voice:null,u:null,bad:{},
+  pick:function(){
+    if(!this.ok)return;
+    var vs=[],bad=this.bad;try{vs=speechSynthesis.getVoices()||[];}catch(e){}
+    var zh=vs.filter(function(v){return (/^zh/i.test(v.lang)||/Chinese|中文|普通话|國語/i.test(v.name))&&!bad[v.name];});
+    if(!zh.length){this.voice=null;return;}
+    var cn=zh.filter(function(v){return /CN|Hans/i.test(v.lang)&&!/HK|TW/i.test(v.lang);});
+    var pool=cn.length?cn:zh;
+    var pref=[/Yunxia/i,/Xiaoyi/i,/Xiaoxiao/i,/Yunxi\b/i,/Xiaochen|Xiaohan|Xiaomeng|Xiaomo|Xiaoshuang|Xiaoyou/i,/Google/i,/Huihui/i,/Yaoyao/i,/Tingting|婷婷/i];
+    for(var i=0;i<pref.length;i++){var m=pool.filter(function(v){return pref[i].test(v.name);});if(m.length){this.voice=m[0];break;}}
+    if(!this.voice)this.voice=pool[0];
+    var b=document.getElementById('bVoice');if(b&&this.voice)b.title='朗读 开/关（声音：'+this.voice.name+'）';
+  },
+  /* iPad/iPhone 要求第一次朗读发生在点击里：先无声地读一个字“解锁” */
+  unlock:function(){if(!this.ok||this.unlocked)return;try{var u=new SpeechSynthesisUtterance('噗');u.lang='zh-CN';u.volume=0;u.rate=2;speechSynthesis.speak(u);this.unlocked=true;}catch(e){}},
+  speak:function(text,onEnd,onFail){
+    if(!this.ok||!this.on||!text)return false;
+    var self=this;
+    try{
+      speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang='zh-CN';if(this.voice)u.voice=this.voice;
+      u.rate=.95;u.pitch=(this.voice&&/Yunxia/i.test(this.voice.name))?1:1.15;
+      var done=false;
+      var fin=function(){if(done)return;done=true;if(self.u===u)stage.classList.remove('talking');if(onEnd)onEnd();};
+      u.onstart=function(){if(self.u===u)stage.classList.add('talking');};
+      u.onend=fin;
+      u.onerror=function(ev){
+        var er=ev&&ev.error;
+        /* 不是被我们自己打断的错误：换一个声音，这一句改用阅读计时 */
+        if(er!=='interrupted'&&er!=='canceled'&&self.u===u){
+          if(self.voice&&/network|synthesis|voice|language/.test(er||'')){self.bad[self.voice.name]=1;self.voice=null;self.pick();}
+          if(onFail&&!done){done=true;stage.classList.remove('talking');onFail();return;}
+        }
+        fin();
+      };
+      this.u=u;
+      setTimeout(function(){if(self.u===u){try{speechSynthesis.speak(u);}catch(e){fin();}}},60);
+      return true;
+    }catch(e){return false;}
+  },
+  stop:function(){this.u=null;if(this.ok){try{speechSynthesis.cancel();}catch(e){}}stage.classList.remove('talking');}
+};
+if(TTS.ok){TTS.pick();try{speechSynthesis.addEventListener('voiceschanged',function(){TTS.voice=null;TTS.pick();});}catch(e){speechSynthesis.onvoiceschanged=function(){TTS.voice=null;TTS.pick();};}}
+
+/* =====================================================
+   计时器（换页时统一清理）
+   ===================================================== */
+function Timers(){this.ids=[];this.rafs=[];}
+Timers.prototype.after=function(ms,fn){var id=setTimeout(fn,ms);this.ids.push(id);return id;};
+Timers.prototype.every=function(ms,fn){var id=setInterval(fn,ms);this.ids.push(id);return id;};
+Timers.prototype.tween=function(ms,fn,done){
+  var self=this,t0=performance.now();
+  function f(now){var p=Math.max(0,Math.min(1,(now-t0)/ms));fn(p);if(p<1)self.rafs.push(requestAnimationFrame(f));else if(done)done();}
+  this.rafs.push(requestAnimationFrame(f));
+};
+Timers.prototype.clear=function(){this.ids.forEach(function(i){clearTimeout(i);clearInterval(i);});this.rafs.forEach(function(r){cancelAnimationFrame(r);});this.ids=[];this.rafs=[];};
+var stepT=new Timers(),sceneT=new Timers();
+
+function reportErr(e){var d=$('#err');if(d){d.textContent+=(e&&e.stack||e)+'\n';if(DEBUG)d.style.display='block';}}
+function stagePos(el){var r=el.getBoundingClientRect(),s=stage.getBoundingClientRect(),k=s.width/1280;return {x:(r.left-s.left)/k,y:(r.top-s.top)/k,w:r.width/k,h:r.height/k};}
+function curEl(){return cur>=0?DATA[cur].el:$('#cover');}
+function anim(el,kf,opt){if(!el.animate){el.remove();return;}var a=el.animate(kf,opt);a.onfinish=function(){el.remove();};}
+
+/* ---------- 小特效 ---------- */
+function puff(x,y,sc){
+  sc=sc||1;var d=document.createElement('div');d.className='fx puff';d.innerHTML=ART.mini('#A8D86A');
+  d.style.left=(x-40*sc)+'px';d.style.top=(y-33*sc)+'px';d.style.width=(80*sc)+'px';d.style.height=(66*sc)+'px';
+  curEl().appendChild(d);
+  anim(d,[{transform:'scale(.3)',opacity:0},{transform:'scale(1)',opacity:1,offset:.25},{transform:'translate(-30px,-70px) scale(1.4)',opacity:0}],{duration:1500,easing:'ease-out'});
+}
+function confetti(x,y,n){
+  n=n||40;var host=curEl(),cols=['#FF6FA5','#FFD23F','#6CC24A','#4DB1F0','#9B6BDF','#FF8A3D'];
+  for(var i=0;i<n;i++){
+    var d=document.createElement('i');d.className='fx confetto';d.style.left=x+'px';d.style.top=y+'px';d.style.background=cols[i%cols.length];host.appendChild(d);
+    var a=Math.random()*Math.PI*2,v=120+Math.random()*260,dx=Math.cos(a)*v,dy=Math.sin(a)*v-160;
+    anim(d,[{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:'translate('+dx.toFixed(0)+'px,'+(dy+320).toFixed(0)+'px) rotate('+(Math.random()*900).toFixed(0)+'deg)',opacity:0}],{duration:1300+Math.random()*700,easing:'cubic-bezier(.2,.6,.4,1)'});
+  }
+}
+var NS='http://www.w3.org/2000/svg';
+function nutrient(){
+  var P=$('#smallInt'),L=P.getTotalLength(),pt=P.getPointAtLength(Math.random()*L);
+  var c=document.createElementNS(NS,'circle');c.setAttribute('cx',pt.x.toFixed(1));c.setAttribute('cy',pt.y.toFixed(1));c.setAttribute('r','10');c.setAttribute('class','nutri fx');
+  $('#bodyG').appendChild(c);
+  var tg=[[300,30],[92,480],[508,480],[300,30]][Math.floor(Math.random()*4)];
+  anim(c,[{transform:'translate(0px,0px) scale(.4)',opacity:0},{opacity:1,offset:.2},{transform:'translate('+(tg[0]-pt.x).toFixed(0)+'px,'+(tg[1]-pt.y).toFixed(0)+'px) scale(1.3)',opacity:0}],{duration:1700,easing:'ease-out'});
+}
+function gasBubble(){
+  var d=document.createElement('div');d.className='fx gas';var s=34+Math.random()*30;
+  d.style.width=s+'px';d.style.height=s+'px';d.style.left=(150+Math.random()*90)+'px';d.style.top='250px';
+  if(Math.random()<.35)d.textContent='噗';
+  $('#sc-factory').appendChild(d);
+  var dx=(Math.random()-.5)*160;
+  anim(d,[{transform:'translate(0,0) scale(.3)',opacity:0},{opacity:1,offset:.15},{transform:'translate('+dx.toFixed(0)+'px,-200px) scale(1.15)',opacity:0}],{duration:2200,easing:'ease-out'});
+}
+function flyStink(){
+  var d=document.createElement('div');d.className='fx smol';
+  var cols=['#A6D85B','#E8D44D','#C9A0DC','#B5C24A'];d.innerHTML=ART.mini(cols[Math.floor(Math.random()*4)]);
+  $('#sc-nose').appendChild(d);
+  var j=function(){return (Math.random()-.5)*40;};
+  var pts=[[1096,392],[985,465+j()],[810,515+j()],[630,500+j()],[480,462+j()],[372,438]];
+  anim(d,pts.map(function(p,i){return {transform:'translate('+(p[0]-23).toFixed(0)+'px,'+(p[1]-19).toFixed(0)+'px) scale('+(i===5?.3:1)+')',opacity:(i===0||i===5)?0:1};}),{duration:3600,easing:'linear'});
+}
+function snow(){
+  var d=document.createElement('div');d.className='fx snow';d.textContent='❄';
+  d.style.left=(Math.random()*1260).toFixed(0)+'px';d.style.top='-40px';d.style.fontSize=(14+Math.random()*20).toFixed(0)+'px';
+  $('#sc-facts').appendChild(d);
+  anim(d,[{transform:'translate(0,0) rotate(0deg)'},{transform:'translate('+((Math.random()-.5)*120).toFixed(0)+'px,780px) rotate(360deg)'}],{duration:6000+Math.random()*4000,easing:'linear'});
+}
+function flushToilet(){
+  var t=$('#byeToilet');t.classList.add('flushing');SFX.flush();
+  setTimeout(function(){t.classList.remove('flushing');},2200);
+}
+function countUp(c){
+  var el=$('#bugNum'),N=38e12;
+  c.tween(2600,function(p){var e=1-Math.pow(1-p,3);var v=p>=1?N:Math.floor(N*e/1e6)*1e6+Math.floor(Math.random()*1e6);el.textContent=v.toLocaleString('en-US');});
+}
+
+/* ---------- 食物团沿消化道走 ---------- */
+var ball={
+  init:function(){this.g=$('#foodBall');this.fb=$('#foodBall .fb');this.segs=[$('#seg0'),$('#seg1'),$('#smallInt'),$('#colonPath')];},
+  place:function(p){this.g.setAttribute('transform','translate('+p.x.toFixed(1)+','+p.y.toFixed(1)+')');},
+  at:function(seg,frac){var P=this.segs[seg];this.place(P.getPointAtLength(P.getTotalLength()*frac));this.g.style.opacity=1;},
+  hide:function(){this.g.style.opacity=0;},
+  color:function(col){this.fb.style.fill=col;},
+  run:function(c,seg,ms,f0,f1){
+    var P=this.segs[seg],L=P.getTotalLength(),self=this;f0=f0||0;f1=(f1==null)?1:f1;
+    this.at(seg,f0);
+    c.tween(ms,function(p){var e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;self.place(P.getPointAtLength(L*(f0+(f1-f0)*e)));});
+  }
+};
+
+/* ---------- 小测验 ---------- */
+var QUIZ=[
+  {q:'屎粑粑的臭味，主要是谁制造的？',o:[['🦠','肠子里的细菌'],['🦷','牙齿'],['🚽','马桶']],a:0,
+   ok:'答对啦！是大肠里的细菌吃“剩饭”，做出了臭臭分子！',no:['','牙齿只管嚼碎食物哦，再想想是谁在大肠里吃剩饭？','马桶可不会做臭味，再想想~']},
+  {q:'“硫化氢”闻起来像什么？',o:[['🍓','草莓'],['🥚','臭鸡蛋'],['🍫','巧克力']],a:1,
+   ok:'没错！硫化氢就是臭鸡蛋的味道！',no:['哈哈，它可没有草莓那么香！再猜猜~','','要是巧克力味就好啦！再猜猜~']},
+  {q:'屎粑粑为什么要臭臭的？',o:[['🍽️','让我们觉得它好吃'],['FLY','为了赶走苍蝇'],['⚠️','提醒我们离它远一点']],a:2,
+   ok:'太棒了！臭味就是警告牌，提醒我们别碰到坏细菌！',no:['哎呀，才不好吃呢！再想想~','恰恰相反，苍蝇最喜欢臭粑粑啦！再想想~','']},
+  {q:'上完厕所，我们应该做什么？',o:[['🍪','马上去吃零食'],['🧼','冲马桶，用肥皂洗手'],['👃','闻一闻小手']],a:1,
+   ok:'完全正确！冲马桶、用肥皂洗手，把手上的坏细菌洗掉！',no:['不行哦，要先洗手才能吃东西！','','可别闻啦，赶快去洗手！']}
+];
+var FLY_ICON=ART.fly();
+var quiz={score:[0,0,0,0],tries:0,done:false,idx:0};
+function sum(a){return a.reduce(function(x,y){return x+y;},0);}
+function starsHTML(n,total){var s='';for(var i=0;i<total;i++)s+='<span class="'+(i<n?'on':'')+'">★</span>';return s;}
+function renderQ(i,c){
+  var q=QUIZ[i];quiz.idx=i;quiz.tries=0;quiz.done=false;quiz.score[i]=0;
+  $('#qNum').textContent='第 '+(i+1)+' 题 / 共 4 题';$('#qText').textContent=q.q;
+  $('#qStars').innerHTML=starsHTML(sum(quiz.score.slice(0,i)),4);
+  var fd=$('#qFeed');fd.textContent='';fd.className='abs q-feed';
+  var host=$('#quizHost');host.classList.remove('happy','sad');
+  $$('#sc-quiz .opt').forEach(function(b,k){
+    b.className='opt';b.disabled=false;var ic=q.o[k][0];
+    b.innerHTML='<span class="o-ic">'+(ic==='FLY'?FLY_ICON:ic)+'</span><span class="o-tx">'+q.o[k][1]+'</span>';
+    b.onclick=function(){answer(k,c,b);b.blur();};
+  });
+}
+function answer(k,c,b){
+  var q=QUIZ[quiz.idx];if(quiz.done)return;SFX.init();
+  var host=$('#quizHost');host.classList.remove('happy','sad');void host.offsetWidth;
+  var fd=$('#qFeed');
+  if(k===q.a){
+    quiz.done=true;if(quiz.tries===0)quiz.score[quiz.idx]=1;
+    b.classList.add('right');$$('#sc-quiz .opt').forEach(function(x){x.disabled=true;});
+    SFX.ding();var p=stagePos(b);confetti(p.x+p.w/2,p.y+p.h/2,46);host.classList.add('happy');
+    fd.textContent='✔ '+q.ok;fd.className='abs q-feed good';
+    $('#qStars').innerHTML=starsHTML(sum(quiz.score.slice(0,quiz.idx+1)),4);
+    c.say(q.ok);c.release();
+  }else{
+    quiz.tries++;b.classList.add('wrong');b.disabled=true;SFX.buzz();host.classList.add('sad');
+    fd.textContent='✘ '+q.no[k];fd.className='abs q-feed bad';c.say(q.no[k]);
+  }
+}
+function qStep(i){
+  var q=QUIZ[i],num=['一','二','三','四'][i];
+  return {wait:true,min:0,text:'第'+num+'题：'+q.q,
+    say:'第'+num+'题：'+q.q+q.o[0][1]+'？'+q.o[1][1]+'？还是'+q.o[2][1]+'？',
+    on:function(c){if(i===0)quiz.score=[0,0,0,0];renderQ(i,c);c.after(100,function(){SFX.pop();});}};
+}
+function resultText(){
+  var n=sum(quiz.score);
+  if(n===4)return '哇！4道题你全都一次答对！你就是[[粑粑小博士]]！';
+  if(n>0)return '你有'+n+'道题一次就答对了，真厉害！送你一枚[[粑粑小博士]]奖章！';
+  return '每道题你都坚持找到了答案，真棒！送你一枚[[粑粑小博士]]奖章！';
+}
+
+/* =====================================================
+   剧本：每一幕、每一步
+   ===================================================== */
+function sfxAt(c,t,name){c.after(t,function(){SFX[name]();});}
+var DATA=[
+{id:'sc-intro',name:'我是噗噗',icon:'👋',steps:[
+  {text:'大家好！我是一坨屎粑粑，我叫[[噗噗]]！',min:2200,on:function(c){sfxAt(c,250,'boing');}},
+  {text:'咦？小朋友，你怎么捂住鼻子啦？',min:2400,on:function(c){sfxAt(c,350,'pop');c.after(900,function(){SFX.fart(.5,110,.22);});}},
+  {text:'好吧，我承认……我是有一点点臭。',min:1800},
+  {text:'可是，我为什么这么臭呢？走，我们钻进肚子里去看看！',min:2200,on:function(c){sfxAt(c,200,'sparkle');}}
+]},
+{id:'sc-body',name:'食物大冒险',icon:'🍚',steps:[
+  {text:'我原来是你吃下去的饭菜：米饭、青菜、鸡蛋、肉，还有水果。',min:4800,on:function(c){
+    var el=c.el;el.classList.remove('st-1');void el.offsetWidth;el.classList.add('st-1');
+    ball.hide();ball.color('#FF9F43');
+    for(var i=0;i<5;i++)sfxAt(c,3200+i*250,'gulp');
+    c.after(4300,function(){ball.at(0,0);});}},
+  {text:'牙齿把食物嚼碎，“咕咚”一声咽下去，顺着[[食道]]滑进胃里。',min:3000,on:function(c){ball.color('#FF9F43');ball.run(c,0,2600);}},
+  {text:'[[胃]]像一台搅拌机，把食物搅成软软的糊糊。',min:3600,on:function(c){c.el.classList.add('churn');ball.color('#F2C14E');ball.run(c,1,3300);return function(){c.el.classList.remove('churn');};}},
+  {text:'接着来到弯弯曲曲的[[小肠]]，有用的营养都被吸收走，送去让你长高长壮！',min:5200,on:function(c){ball.color('#D9A441');ball.run(c,2,4800);c.every(220,nutrient);sfxAt(c,400,'sparkle');}},
+  {text:'最后，吸收不了的“剩饭”来到了[[大肠]]。这里可热闹啦！',min:4300,on:function(c){ball.color('#8B5A2B');ball.run(c,3,4000,0,.8);}}
+]},
+{id:'sc-gut',name:'细菌王国',icon:'🦠',steps:[
+  {text:'欢迎来到大肠里的细菌王国！这里住着大约[[38万亿]]个细菌，比全世界的人加起来还多几千倍！',min:4200,on:function(c){
+    countUp(c);for(var i=0;i<9;i++)sfxAt(c,120+i*180,'pop');
+    return function(){$('#bugNum').textContent='38,000,000,000,000';};}},
+  {text:'别害怕！它们大多数是[[好细菌]]：帮我们消化食物、制造维生素，还能赶走坏细菌。',min:6200,on:function(c){
+    [300,1300,2300].forEach(function(t){sfxAt(c,t,'pop');});sfxAt(c,3000,'boing');sfxAt(c,4700,'whoosh');}},
+  {text:'它们最爱吃的，就是你吃剩下、消化不了的“剩饭”！啊呜啊呜，真香！',min:5000,on:function(c){
+    var n=0;c.after(1300,function(){c.every(240,function(){if(n++<14)SFX.chomp();});});}}
+]},
+{id:'sc-factory',name:'臭味工厂',icon:'💨',steps:[
+  {text:'细菌吃剩饭的时候，会“噗噗”地放出各种气体和小分子。',min:3600,on:function(c){c.every(320,gasBubble);c.after(500,function(){SFX.fart(.6,90);});c.after(2100,function(){SFX.fart(.4,125,.22);});}},
+  {text:'看！这个是[[硫化氢]]，长得像个小熊脑袋，闻起来像臭鸡蛋！',min:2800,on:function(c){sfxAt(c,200,'pop');c.every(900,gasBubble);}},
+  {text:'这两个是[[吲哚]]和[[粪臭素]]，粑粑特有的臭味，很多就是它俩带来的！粪臭素就是吲哚多长了一条“小尾巴”。',min:3400,on:function(c){sfxAt(c,200,'pop');sfxAt(c,550,'pop');c.every(900,gasBubble);}},
+  {text:'还有[[甲硫醇]]，闻起来像烂掉的白菜。',min:2400,on:function(c){sfxAt(c,200,'pop');c.every(900,gasBubble);}},
+  {text:'这些臭臭分子混在一起，就成了屎粑粑的“臭味大套餐”！',min:3000,on:function(c){c.after(500,function(){SFX.fart(.9,80,.3);});}}
+]},
+{id:'sc-food',name:'吃什么更臭',icon:'🍖',steps:[
+  {text:'猜一猜：吃了哪些东西，粑粑会变得特别臭？（可以点点下面的卡片哦）',say:'猜一猜：吃了哪些东西，粑粑会变得特别臭？',min:2600,on:function(c){[0,1,2,3].forEach(function(i){sfxAt(c,150+i*130,'pop');});}},
+  {text:'肉和蛋里有很多[[蛋白质]]，蛋白质里藏着一种叫[[硫]]的东西。',min:3000,on:function(c){sfxAt(c,400,'sparkle');}},
+  {text:'细菌最会把“硫”变成臭鸡蛋味的硫化氢。所以肉和蛋吃得多，粑粑和屁往往更臭！',min:3500,on:function(c){c.after(700,function(){SFX.fart(.8,85,.3);});}},
+  {text:'米饭和水果也会被细菌吃掉，不过做出来的气体大多不怎么臭。',min:3000,on:function(c){c.after(500,function(){SFX.fart(.22,170,.12);});}},
+  {text:'可别因此就不吃肉和蛋哦！它们能让你长得壮壮的。每样食物都吃一点，才最健康！',min:3400,on:function(c){sfxAt(c,300,'tada');}}
+]},
+{id:'sc-nose',name:'鼻子报警',icon:'👃',enter:function(s){s.every(700,flyStink);},steps:[
+  {text:'屎粑粑一拉出来，臭臭分子就飞到空气里，钻进了你的鼻子。',min:3800},
+  {text:'鼻子里面住着好多[[闻味小卫兵]]，它们专门抓气味分子。',min:3200,on:function(c){sfxAt(c,200,'pop');}},
+  {text:'小卫兵一抓到臭臭分子，就赶快给[[大脑]]发信号：滋滋滋——',min:3200,on:function(c){var n=0;c.every(450,function(){if(n++<6)SFX.zap();});}},
+  {text:'大脑收到信号：警报！警报！好臭！快躲开！',min:3200,on:function(c){sfxAt(c,100,'alarm');}},
+  {text:'我们的鼻子对这些臭味特别灵敏，空气里只有一丁点儿，也能马上闻出来！',min:3000,on:function(c){sfxAt(c,200,'sparkle');}}
+]},
+{id:'sc-protect',name:'臭味保护你',icon:'🛡️',steps:[
+  {text:'其实呀，臭味是在[[保护你]]哦！',min:2200,on:function(c){sfxAt(c,300,'sparkle');}},
+  {text:'粑粑里有好多细菌，其中有些[[坏细菌]]和[[病毒]]，会让人生病、拉肚子。',min:3200,on:function(c){sfxAt(c,200,'whoosh');}},
+  {text:'所以臭味就像一块[[警告牌]]，大声喊：别碰我！离我远一点！',min:3000,on:function(c){sfxAt(c,250,'boing');}},
+  {text:'闻到臭味，我们就会马上躲开，坏细菌就没机会跑到你身上啦。',min:3000,on:function(c){sfxAt(c,200,'whoosh');}},
+  {text:'不过，[[苍蝇]]最喜欢这个臭味了！它们会把细菌带到食物上，所以吃的东西一定要盖好。',min:3500,on:function(c){sfxAt(c,200,'flyBuzz');}}
+]},
+{id:'sc-facts',name:'冷知识',icon:'❄️',enter:function(s){$$('#sc-facts .card').forEach(function(x){x.classList.remove('flip');});s.every(350,snow);},steps:[
+  {text:'冷知识一：粑粑里大约有[[四分之三]]都是水！剩下的里面，有很多是细菌。',min:2600,on:function(c){sfxAt(c,300,'sparkle');}},
+  {text:'冷知识二：粑粑为什么是棕色的？胆汁里黄色的[[胆红素]]，被细菌变成了棕色的[[粪胆素]]！',min:2600,on:function(c){sfxAt(c,300,'sparkle');}},
+  {text:'冷知识三：吲哚和粪臭素只有一丁点儿的时候，闻起来居然像[[花香]]！茉莉花里就有它们。',min:2600,on:function(c){sfxAt(c,300,'sparkle');}},
+  {text:'冷知识四：屁里[[99%]]的气体都不臭！让屁变臭的，是不到1%的含硫气体。',say:'冷知识四：屁里百分之九十九的气体都不臭！让屁变臭的，是不到百分之一的含硫气体。',min:2600,on:function(c){sfxAt(c,300,'sparkle');}}
+]},
+{id:'sc-quiz',name:'小测验',icon:'❓',steps:[qStep(0),qStep(1),qStep(2),qStep(3),
+  {text:resultText,min:2500,on:function(c){
+    var n=sum(quiz.score);$('#rStars').innerHTML=starsHTML(n,4);
+    $('#rText').textContent=n===4?'4 道题全部一次答对，满分！':'一次答对 '+n+' 道题，继续加油！';
+    c.after(300,function(){SFX.tada();confetti(640,220,70);});}}
+]},
+{id:'sc-bye',name:'拜拜噗噗',icon:'🚽',exit:function(){$('#byeToilet').classList.remove('flushing');},steps:[
+  {text:'记住哦：拉完粑粑，一定要[[冲马桶]]！',min:2600,on:function(c){c.after(300,flushToilet);}},
+  {text:'然后用[[肥皂]]洗手，手心、手背、手指缝都要搓一搓，差不多唱两遍《生日快乐歌》那么久。',min:4200,on:function(c){var n=0;c.every(320,function(){if(n++<12)SFX.bubble();});}},
+  {text:'平时多喝水，多吃蔬菜和水果，想拉粑粑的时候别憋着，肚子里的好细菌会更开心！',min:3500,on:function(c){[0,1,2,3].forEach(function(i){sfxAt(c,150+i*300,'pop');});}},
+  {text:'好啦，我要坐“水滑梯”回家啦！小朋友，拜拜~下次见！',min:4200,on:function(c){sfxAt(c,1200,'boing');c.after(2700,flushToilet);c.after(3700,function(){SFX.tada();confetti(640,250,60);});}}
+]}
+];
+DATA.forEach(function(S){
+  S.el=$('#'+S.id);
+  var z=S.el.getAttribute('data-zoom');
+  if(z){var zz=z.split(' ');S.el.style.setProperty('--zx',zz[0]);S.el.style.setProperty('--zy',zz[1]);}
+});
+
+/* =====================================================
+   播放引擎
+   ===================================================== */
+var cur=-1,stepIdx=0,auto=true,token=0,leaveFn=null,entering=false,R=null,narrId=0,typeTimer=null;
+var nextBtn=$('#next');
+var EMOJI_RE=null;try{EMOJI_RE=new RegExp('\\p{Extended_Pictographic}|\\uFE0F','gu');}catch(e){}
+
+function cleanSay(s){
+  s=String(s||'').replace(/\[\[|\]\]/g,'').replace(/[~~]/g,'').replace(/……/g,'，').replace(/——/g,'，')
+    .replace(/99%/g,'百分之九十九').replace(/1%/g,'百分之一').replace(/3\/4/g,'四分之三').replace(/[（(].*?[）)]/g,'');
+  if(EMOJI_RE)s=s.replace(EMOJI_RE,'');
+  return s.trim();
+}
+function setSub(text){
+  var box=$('#subtext');clearInterval(typeTimer);box.innerHTML='';if(!text)return;
+  var n=text.replace(/\[\[|\]\]/g,'').length;
+  box.style.fontSize=(n<=30?32:n<=44?29:n<=56?27:25)+'px';
+  var spans=[];
+  text.split(/(\[\[.*?\]\])/).forEach(function(p){
+    if(!p)return;var hl=/^\[\[/.test(p),t=hl?p.slice(2,-2):p,wrap=box;
+    if(hl){wrap=document.createElement('b');box.appendChild(wrap);}
+    Array.from(t).forEach(function(ch){var s=document.createElement('span');s.className='ch';s.textContent=ch;wrap.appendChild(s);spans.push(s);});
+  });
+  var i=0;
+  typeTimer=setInterval(function(){for(var k=0;k<2&&i<spans.length;k++)spans[i++].classList.add('on');if(i>=spans.length)clearInterval(typeTimer);},55);
+}
+function runLeave(){if(leaveFn){var f=leaveFn;leaveFn=null;try{f();}catch(e){reportErr(e);}}}
+function resetSteps(el){
+  Array.prototype.slice.call(el.classList).forEach(function(c){if(/^st-\d+$/.test(c))el.classList.remove(c);});
+  el.classList.remove('churn');
+}
+function finishAnims(el){
+  void el.offsetWidth;
+  if(!el.getAnimations)return;
+  try{el.getAnimations({subtree:true}).forEach(function(a){
+    try{var t=a.effect&&a.effect.getComputedTiming();if(t&&isFinite(t.endTime)&&t.iterations!==Infinity)a.finish();}catch(e){}
+  });}catch(e){}
+}
+function isLast(){return cur===DATA.length-1&&stepIdx===DATA[cur].steps.length-1;}
+function updateTop(){
+  if(cur<0)return;
+  $('#chapter').textContent='第'+(cur+1)+'站 · '+DATA[cur].name;
+  $$('#dots button').forEach(function(b,i){b.classList.toggle('cur',i===cur);b.classList.toggle('done',i<cur);});
+}
+function check(){
+  if(!R||R.my!==token)return;
+  var ready=R.speech&&R.min&&!R.wait;
+  nextBtn.classList.toggle('ready',ready);
+  if(ready&&auto&&!R.scheduled&&!isLast()){
+    R.scheduled=true;var my=R.my;
+    stepT.after(R.st.pause!=null?R.st.pause:900,function(){if(my!==token)return;if(auto)next();else if(R)R.scheduled=false;});
+  }
+}
+function narrate(text,say,my){
+  setSub(text);
+  var clean=cleanSay(say),nid=++narrId;
+  if(R){R.speech=false;R.scheduled=false;R.text=text;R.say=say;}
+  nextBtn.classList.remove('ready');
+  var fin=function(){if(my!==token||nid!==narrId||!R)return;R.speech=true;check();};
+  var fallback=function(){if(my===token&&nid===narrId)stepT.after(1300+clean.length*210,fin);};
+  if(TTS.speak(clean,fin,fallback)){
+    stepT.after(4000+clean.length*420,fin);
+  }else{
+    stage.classList.add('talking');
+    stepT.after(Math.min(500+clean.length*140,7000),function(){if(nid===narrId)stage.classList.remove('talking');});
+    stepT.after(1300+clean.length*210,fin);
+  }
+}
+function makeCtx(my){
+  return {
+    el:DATA[cur].el,
+    after:function(ms,fn){return stepT.after(ms,function(){if(my===token)fn();});},
+    every:function(ms,fn){return stepT.every(ms,function(){if(my===token)fn();});},
+    tween:function(ms,fn,done){stepT.tween(ms,fn,done);},
+    say:function(text){if(my===token)narrate(text,text,my);},
+    release:function(){if(my===token&&R){R.wait=false;check();}}
+  };
+}
+function enterStep(i){
+  if(cur<0)return;
+  var S=DATA[cur],el=S.el,st=S.steps[i];if(!st)return;
+  stepT.clear();TTS.stop();runLeave();
+  var k;
+  for(k=i+2;k<=S.steps.length+1;k++)el.classList.remove('st-'+k);
+  for(k=1;k<=i+1;k++)el.classList.add('st-'+k);
+  stepIdx=i;var my=++token;
+  R={my:my,wait:!!st.wait,speech:false,min:false,scheduled:false,st:st};
+  updateTop();
+  var ctx=makeCtx(my),res=null;
+  try{res=st.on?st.on(ctx):null;}catch(e){reportErr(e);}
+  leaveFn=(typeof res==='function')?res:null;
+  var text=typeof st.text==='function'?st.text():st.text;
+  var say=st.say?(typeof st.say==='function'?st.say():st.say):text;
+  narrate(text,say,my);
+  stepT.after(st.min||0,function(){if(my!==token||!R)return;R.min=true;check();});
+}
+function leaveScene(){
+  stepT.clear();sceneT.clear();TTS.stop();runLeave();
+  var el=curEl();
+  if(cur>=0&&DATA[cur].exit){try{DATA[cur].exit();}catch(e){reportErr(e);}}
+  $$('.fx',el).forEach(function(e){e.remove();});
+  return el;
+}
+function show(i,step){
+  step=step||0;if(i<0||i>=DATA.length)return;
+  var prevEl=leaveScene(),S=DATA[i],el=S.el;
+  if(prevEl!==el){prevEl.classList.remove('active');prevEl.classList.add('leaving');setTimeout(function(){prevEl.classList.remove('leaving');},800);}
+  stage.classList.remove('oncover');
+  el.classList.remove('leaving');
+  resetSteps(el);
+  for(var k=1;k<=step;k++)el.classList.add('st-'+k);
+  finishAnims(el);
+  el.classList.add('active');
+  cur=i;stepIdx=step;token++;R=null;entering=true;
+  setSub('');nextBtn.classList.remove('ready');
+  updateTop();
+  if(S.enter){try{S.enter({el:el,after:function(ms,fn){return sceneT.after(ms,fn);},every:function(ms,fn){return sceneT.every(ms,fn);}});}catch(e){reportErr(e);}}
+  SFX.whoosh();
+  stepT.after(380,function(){entering=false;enterStep(step);});
+}
+function goCover(){
+  var el=leaveScene();
+  if(el.id!=='cover'){el.classList.remove('active');el.classList.add('leaving');setTimeout(function(){el.classList.remove('leaving');},800);}
+  cur=-1;token++;R=null;entering=false;setSub('');
+  $('#cover').classList.add('active');stage.classList.add('oncover');
+}
+function start(){SFX.init();TTS.unlock();show(0,0);}
+function next(){
+  if(entering)return;
+  if(cur<0){start();return;}
+  var S=DATA[cur];
+  if(stepIdx<S.steps.length-1)enterStep(stepIdx+1);
+  else if(cur<DATA.length-1)show(cur+1,0);
+  else goCover();
+}
+function prev(){
+  if(entering||cur<0)return;
+  if(stepIdx>0)enterStep(stepIdx-1);
+  else if(cur>0)show(cur-1,DATA[cur-1].steps.length-1);
+  else goCover();
+}
+function setAuto(v){
+  auto=v;var b=$('#bAuto');
+  b.innerHTML=auto?'<span class="ico">⏸️</span>暂停':'<span class="ico">▶️</span>自动';
+  b.title=auto?'正在自动播放，点我暂停':'已暂停，点我自动播放';
+  if(auto&&R){R.scheduled=false;check();}
+}
+
+/* =====================================================
+   按钮与交互
+   ===================================================== */
+function tap(sel,fn){var el=$(sel);if(el)el.addEventListener('click',function(e){fn.call(this,e);try{this.blur();}catch(_){} });}
+tap('#next',function(){SFX.init();next();});
+tap('#prev',function(){SFX.init();prev();});
+tap('#startBtn',function(){start();});
+tap('#bVoice',function(){
+  if(!TTS.ok)return;
+  TTS.on=!TTS.on;this.classList.toggle('off',!TTS.on);TTS.stop();
+  /* 重新播当前这一句：打开就读出来，关掉就按阅读时间等待 */
+  if(R&&R.my===token&&R.text)narrate(R.text,R.say,R.my);
+});
+tap('#bSfx',function(){SFX.init();SFX.on=!SFX.on;this.classList.toggle('off',!SFX.on);});
+tap('#bAuto',function(){setAuto(!auto);});
+tap('#bFull',function(){
+  var d=document,de=d.documentElement;
+  try{if(!d.fullscreenElement&&!d.webkitFullscreenElement){(de.requestFullscreen||de.webkitRequestFullscreen).call(de);}else{(d.exitFullscreen||d.webkitExitFullscreen).call(d);}}catch(e){}
+});
+tap('#bHome',function(){goCover();});
+tap('#againBtn',function(){SFX.init();show(0,0);});
+tap('#homeBtn2',function(){goCover();});
+tap('#quizAgain',function(){SFX.init();quiz.score=[0,0,0,0];enterStep(0);});
+if(!TTS.ok){var bv=$('#bVoice');bv.classList.add('off');bv.title='这个浏览器不支持朗读';TTS.on=false;}
+/* iPad 上双指缩放会把画面弄乱，关掉 */
+document.addEventListener('gesturestart',function(e){e.preventDefault();});
+/* 放在网上时：打开过一次就存到本机，没网也能看 */
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+}
+/* 不支持全屏的设备（比如 iPhone）就不显示全屏按钮 */
+if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled))$('#bFull').style.display='none';
+/* 任何一次点击都顺便唤醒声音（平板上必须由点击来开启声音） */
+stage.addEventListener('touchend',function(){SFX.init();if(cur>=0)TTS.unlock();},{passive:true});
+
+document.addEventListener('keydown',function(e){
+  var k=e.key;
+  if(k==='ArrowRight'||k===' '||k==='Enter'||k==='PageDown'){e.preventDefault();SFX.init();next();}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();prev();}
+  else if(k==='f'||k==='F'){$('#bFull').click();}
+  else if(k==='a'||k==='A'){setAuto(!auto);}
+});
+/* 点噗噗：放个屁 */
+stage.addEventListener('click',function(e){
+  var h=e.target.closest?e.target.closest('.host'):null;if(!h)return;
+  SFX.init();h.classList.remove('squish');void h.offsetWidth;h.classList.add('squish');
+  SFX.fart(.4+Math.random()*.45,80+Math.random()*50,.3);
+  if(!h.closest('#subbar')){var p=stagePos(h);puff(p.x+p.w*.2,p.y+p.h*.8,.9);}
+});
+/* 点食物卡片 */
+$$('#sc-food .fcard').forEach(function(card){
+  card.addEventListener('click',function(){
+    SFX.init();var f=card.getAttribute('data-food'),p=stagePos(card);
+    if(f==='meat'||f==='egg'){SFX.fart(.7,85,.3);puff(p.x+p.w/2,p.y+30,1.6);puff(p.x+p.w/2-50,p.y+70,1.1);}
+    else{SFX.fart(.2,170,.12);puff(p.x+p.w/2,p.y+40,.6);}
+    if(card.animate)card.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:350});
+  });
+});
+/* 点冷知识卡片 */
+$$('#sc-facts .card').forEach(function(c){
+  c.addEventListener('click',function(){SFX.init();if(!c.classList.contains('flip')){c.classList.add('flip');SFX.sparkle();}});
+});
+
+/* =====================================================
+   启动
+   ===================================================== */
+ball.init();
+DATA.forEach(function(S,i){
+  var b=document.createElement('button');b.textContent=S.icon;b.title='第'+(i+1)+'站 · '+S.name;
+  b.addEventListener('click',function(){SFX.init();show(i,0);this.blur();});
+  $('#dots').appendChild(b);
+});
+var m=location.hash.match(/s=(\d+)-(\d+)/);
+if(m){
+  setAuto(false);
+  var si=Math.max(0,Math.min(DATA.length-1,+m[1]-1));
+  show(si,Math.max(0,Math.min(DATA[si].steps.length-1,+m[2]-1)));
+}
+if(DEBUG){
+  var ed=$('#err');if(ed.textContent)ed.style.display='block';
+  /* 调试截图用：把进行中的有限动画直接跳到结束状态 */
+  /* 自动走一遍所有步骤，检查有没有脚本错误（#autotest&debug） */
+  if(/autotest/.test(location.hash)){
+    TTS.on=false;setAuto(false);
+    var visited=0,iv;
+    show(0,0);
+    iv=setInterval(function(){
+      if(entering)return;
+      if(cur<0){clearInterval(iv);ed.textContent+='AUTOTEST DONE visited='+visited+'\n';ed.style.display='block';return;}
+      visited++;
+      if(DATA[cur].id==='sc-quiz'&&stepIdx<4&&!quiz.done){$$('#sc-quiz .opt')[QUIZ[stepIdx].a].click();return;}
+      next();
+    },400);
+  }
+  setInterval(function(){
+    if(!document.getAnimations)return;
+    document.getAnimations().forEach(function(a){
+      try{var t=a.effect&&a.effect.getComputedTiming();if(t&&isFinite(t.endTime)&&t.iterations!==Infinity&&a.playState==='running')a.finish();}catch(e){}
+    });
+  },250);
+}
+})();
+</script>
+</body>
+</html>

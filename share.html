@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>扫码在平板或手机上打开 · 噗噗科普</title>
+<meta name="theme-color" content="#FF8A3D">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; background: #FFF4D6; color: #4A2C12; line-height: 1.5;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif; font-size: 20px;
+  }
+  main { max-width: 920px; margin: 0 auto; padding: 24px 18px 40px; }
+  h1 { margin: 0 0 4px; font-size: 32px; display: flex; align-items: center; gap: 12px; }
+  h1 img { width: 56px; height: 56px; border-radius: 14px; }
+  .sub { margin: 0 0 20px; color: #A0805A; font-size: 18px; }
+  .wrap { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .qr {
+    flex: 0 0 auto; width: 340px; max-width: 100%; padding: 14px; border-radius: 28px; background: #fff;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.06), 0 10px 24px rgba(120,70,20,0.12);
+  }
+  .qr svg { display: block; width: 100%; height: auto; }
+  .qr .msg { padding: 40px 10px; text-align: center; color: #A0805A; }
+  .side { flex: 1; min-width: 260px; }
+  .url {
+    padding: 12px 16px; border-radius: 16px; background: #fff; font-size: 24px; font-weight: 700; word-break: break-all;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; box-shadow: inset 0 0 0 3px #FFE2A8;
+  }
+  ol { margin: 16px 0; padding-left: 28px; }
+  li { margin: 8px 0; }
+  b { color: #E2561E; }
+  .note { margin-top: 16px; padding: 12px 16px; border-radius: 16px; background: #E3FAE9; color: #22663F; font-size: 18px; }
+  a.open { display: inline-block; margin-top: 10px; color: #2389D6; font-size: 17px; }
+  @media (max-width: 420px) { h1 { font-size: 26px; } .url { font-size: 19px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1><img src="icons/icon-192.png" alt="">在平板或手机上看噗噗科普</h1>
+  <p class="sub">这个网址在任何网络下都能打开；打开过一次后，没网也能看。</p>
+  <div class="wrap">
+    <div class="qr" id="qr"><div class="msg">正在生成二维码…</div></div>
+    <div class="side">
+      <div class="url" id="url"></div>
+      <ol>
+        <li>用平板或手机的<b>相机</b>或<b>微信</b>“扫一扫”扫描这个二维码。</li>
+        <li>然后“<b>添加到主屏幕</b>”：iPad / iPhone 在 Safari 里点“分享”按钮 → “添加到主屏幕”；安卓在浏览器菜单里选“添加到主屏幕”或“安装应用”。</li>
+        <li>在微信里打开时，先点右上角“…”，选“在浏览器打开”，再添加到主屏幕。</li>
+      </ol>
+      <div class="note">扫不开时，可以在平板的浏览器里直接输入上面的网址。</div>
+      <a class="open" href="index.html">在这台电脑上打开 →</a>
+    </div>
+  </div>
+</main>
+<script src="js/lib/qrcode.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PUBLIC = 'https://bluejumper777.github.io/kepu/';
+  function param(name) {
+    var m = new RegExp('[?&]' + name + '=([^&#]*)').exec(location.search);
+    if (!m) return '';
+    try { return decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return ''; }
+  }
+  function isWeb(u) { return /^https?:\/\/[^\s]+$/i.test(u); }
+
+  var u = param('u');
+  if (!isWeb(u)) {
+    // opened from the published site: point at this site; opened as a local file: point at the public site
+    var here = location.href.replace(/[#?].*$/, '').replace(/share\.html$/, '');
+    u = (/^https?:$/.test(location.protocol) && !/^https?:\/\/(localhost|127\.|\[::1\])/i.test(here)) ? here : PUBLIC;
+  }
+  document.getElementById('url').textContent = u;
+
+  function qrSvg(text) {
+    var qr = window.qrcode(0, 'M');
+    qr.addData(unescape(encodeURIComponent(text)), 'Byte'); // UTF-8 bytes
+    qr.make();
+    var n = qr.getModuleCount(), m = 4, size = n + m * 2, d = '';
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) if (qr.isDark(r, c)) d += 'M' + (c + m) + ' ' + (r + m) + 'h1v1h-1z';
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + size + ' ' + size +
+      '" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="' + size + '" height="' + size +
+      '" fill="#fff"></rect><path d="' + d + '" fill="#2B1D12"></path></svg>';
+  }
+
+  var box = document.getElementById('qr');
+  if (typeof window.qrcode === 'function') {
+    try { box.innerHTML = qrSvg(u); } catch (e) { box.innerHTML = '<div class="msg">二维码生成失败，请手动输入网址。</div>'; }
+  } else {
+    box.innerHTML = '<div class="msg">二维码组件没有加载，请手动输入网址。</div>';
+  }
+})();
+</script>
+</body>
+</html>

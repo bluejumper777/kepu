@@ -1,0 +1,20 @@
+{
+  "name": "屎粑粑为什么是臭的？· 小朋友科普",
+  "short_name": "噗噗科普",
+  "description": "给小朋友的科普动画：跟着噗噗钻进肚子里，看看屎粑粑为什么是臭的。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#2D2250",
+  "theme_color": "#FF8A3D",
+  "categories": ["education", "kids"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
