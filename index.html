@@ -746,6 +746,7 @@ svg [data-in]{transform-box:fill-box;transform-origin:center}
 </div>
 <div id="err"></div>
 </div>
+<script src="audio/manifest.js"></script>
 <script>
 (function(){
 'use strict';
@@ -1062,9 +1063,93 @@ var TTS={on:true,ok:('speechSynthesis' in window)&&typeof window.SpeechSynthesis
       return true;
     }catch(e){return false;}
   },
-  stop:function(){this.u=null;if(this.ok){try{speechSynthesis.cancel();}catch(e){}}stage.classList.remove('talking');}
+  stop:function(){this.u=null;if(this.ok){try{speechSynthesis.cancel();}catch(e){}}stage.classList.remove('talking');if(typeof CLIP!=='undefined')CLIP.stop();}
 };
 if(TTS.ok){TTS.pick();try{speechSynthesis.addEventListener('voiceschanged',function(){TTS.voice=null;TTS.pick();});}catch(e){speechSynthesis.onvoiceschanged=function(){TTS.voice=null;TTS.pick();};}}
+
+/* =====================================================
+   朗读录音：和“小朋友学拼音”一样，用预先生成的晓晓语音（audio/tts/*.mp3）。
+   找不到录音或播放出错时，才退回到设备自带的语音（上面的 TTS）。
+   录音由 tools/build-audio.py 生成，audio/manifest.js 记录“文字 → 文件名”。
+   ===================================================== */
+function silentWavUri(){
+  var n=400,sr=8000,buf=new ArrayBuffer(44+n*2),v=new DataView(buf),i;
+  function w(o,s){for(var k=0;k<s.length;k++)v.setUint8(o+k,s.charCodeAt(k));}
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+  w(36,'data');v.setUint32(40,n*2,true);
+  var bytes=new Uint8Array(buf),bin='';for(i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+  return 'data:audio/wav;base64,'+btoa(bin);
+}
+var CLIP={ok:typeof window.Audio!=='undefined',el:null,cur:null,pre:null,unlocked:false,
+  stats:{play:0,playing:0,ended:0,fail:0,last:''},
+  map:function(){return window.KEPU_AUDIO||{};},
+  has:function(text){return !!this.map()[text];},
+  url:function(text){var k=this.map()[text];return k?'audio/tts/'+k+'.mp3':null;},
+  init:function(){
+    if(!this.ok||this.el)return;
+    var a=new Audio();a.preload='auto';this.el=a;
+    a.addEventListener('playing',function(){if(CLIP.cur){CLIP.stats.playing++;stage.classList.add('talking');}});
+  },
+  /* iPad 要求第一次播放发生在点击里：先放一段无声的声音“解锁”这个播放器，之后就能自动播了 */
+  unlock:function(){
+    this.init();if(!this.el||this.unlocked)return;this.unlocked=true;
+    try{this.el.src=silentWavUri();var p=this.el.play();if(p&&p.catch)p.catch(function(){});}catch(e){}
+  },
+  play:function(text,onEnd,onFail){
+    var u=this.url(text);if(!u||!this.ok)return false;
+    this.init();this.stop();
+    var a=this.el,self=this,done=false,my={},guard=null;
+    function cleanup(){
+      clearTimeout(guard);
+      a.removeEventListener('ended',onEnded);a.removeEventListener('error',onError);
+      a.removeEventListener('loadedmetadata',onMeta);a.removeEventListener('playing',onPlaying);
+    }
+    /* 和学拼音一样的保险：知道录音长度后，到点就算放完；一直放不出来就改用设备语音 */
+    function armDuration(){
+      if(isFinite(a.duration)&&a.duration>0){
+        clearTimeout(guard);
+        var left=Math.max(0,a.duration-(a.currentTime||0));
+        guard=setTimeout(function(){fin(true);},left*1000+1500);
+      }
+    }
+    function onMeta(){if(!a.paused)armDuration();}
+    function onPlaying(){armDuration();}
+    function fin(ok){
+      if(done)return;done=true;cleanup();
+      if(self.cur===my){self.cur=null;stage.classList.remove('talking');}
+      if(ok){self.stats.ended++;if(onEnd)onEnd();}else{self.stats.fail++;if(onFail)onFail();}
+    }
+    function onEnded(){fin(true);}
+    function onError(){self.stats.last='error '+(a.error&&a.error.code);fin(false);}
+    my.cancel=function(){done=true;cleanup();};
+    this.cur=my;
+    a.addEventListener('ended',onEnded);a.addEventListener('error',onError);
+    a.addEventListener('loadedmetadata',onMeta);a.addEventListener('playing',onPlaying);
+    guard=setTimeout(function(){self.stats.last='start timeout';fin(true);},12000);
+    this.stats.play++;
+    try{
+      a.src=u;
+      var p=a.play();
+      if(p&&p.catch)p.catch(function(err){if(err&&err.name==='AbortError')return;self.stats.last=String(err&&err.name);fin(false);});
+    }catch(e){fin(false);}
+    return true;
+  },
+  stop:function(){
+    if(this.cur&&this.cur.cancel)this.cur.cancel();
+    this.cur=null;
+    if(this.el){try{this.el.pause();}catch(e){}}
+    stage.classList.remove('talking');
+  },
+  /* 提前下载下一句，翻页时马上就能开口 */
+  prefetch:function(text){
+    var u=this.url(text);if(!u||!this.ok)return;
+    if(!this.pre){this.pre=new Audio();this.pre.preload='auto';}
+    if(this.pre.getAttribute('data-u')!==u){this.pre.setAttribute('data-u',u);this.pre.src=u;try{this.pre.load();}catch(e){}}
+  }
+};
+document.addEventListener('visibilitychange',function(){if(document.hidden){CLIP.stop();}});
 
 /* =====================================================
    计时器（换页时统一清理）
@@ -1301,7 +1386,7 @@ var nextBtn=$('#next');
 var EMOJI_RE=null;try{EMOJI_RE=new RegExp('\\p{Extended_Pictographic}|\\uFE0F','gu');}catch(e){}
 
 function cleanSay(s){
-  s=String(s||'').replace(/\[\[|\]\]/g,'').replace(/[~~]/g,'').replace(/……/g,'，').replace(/——/g,'，')
+  s=String(s||'').replace(/\[\[|\]\]/g,'').replace(/[~\uFF5E](?=[\u4e00-\u9fff])/g,'，').replace(/[~\uFF5E]/g,'').replace(/……/g,'，').replace(/——/g,'，')
     .replace(/99%/g,'百分之九十九').replace(/1%/g,'百分之一').replace(/3\/4/g,'四分之三').replace(/[（(].*?[）)]/g,'');
   if(EMOJI_RE)s=s.replace(EMOJI_RE,'');
   return s.trim();
@@ -1346,14 +1431,24 @@ function check(){
     stepT.after(R.st.pause!=null?R.st.pause:900,function(){if(my!==token)return;if(auto)next();else if(R)R.scheduled=false;});
   }
 }
+function sayOf(st){
+  var t=typeof st.text==='function'?st.text():st.text;
+  return cleanSay(st.say?(typeof st.say==='function'?st.say():st.say):t);
+}
 function narrate(text,say,my){
+  TTS.stop();
   setSub(text);
   var clean=cleanSay(say),nid=++narrId;
   if(R){R.speech=false;R.scheduled=false;R.text=text;R.say=say;}
   nextBtn.classList.remove('ready');
   var fin=function(){if(my!==token||nid!==narrId||!R)return;R.speech=true;check();};
   var fallback=function(){if(my===token&&nid===narrId)stepT.after(1300+clean.length*210,fin);};
-  if(TTS.speak(clean,fin,fallback)){
+  /* 先放晓晓的录音；没有录音或放不出来，再用设备自带的语音 */
+  var spoke=TTS.on&&CLIP.play(clean,fin,function(){
+    if(my!==token||nid!==narrId)return;
+    if(!(TTS.ok&&TTS.speak(clean,fin,fallback)))fallback();
+  });
+  if(spoke||TTS.speak(clean,fin,fallback)){
     stepT.after(4000+clean.length*420,fin);
   }else{
     stage.classList.add('talking');
@@ -1388,6 +1483,8 @@ function enterStep(i){
   var say=st.say?(typeof st.say==='function'?st.say():st.say):text;
   narrate(text,say,my);
   stepT.after(st.min||0,function(){if(my!==token||!R)return;R.min=true;check();});
+  var nx=S.steps[i+1]||(DATA[cur+1]&&DATA[cur+1].steps[0]);
+  if(nx){try{CLIP.prefetch(sayOf(nx));}catch(e){}}
 }
 function leaveScene(){
   stepT.clear();sceneT.clear();TTS.stop();runLeave();
@@ -1419,7 +1516,7 @@ function goCover(){
   cur=-1;token++;R=null;entering=false;setSub('');
   $('#cover').classList.add('active');stage.classList.add('oncover');
 }
-function start(){SFX.init();TTS.unlock();show(0,0);}
+function start(){SFX.init();CLIP.unlock();TTS.unlock();show(0,0);}
 function next(){
   if(entering)return;
   if(cur<0){start();return;}
@@ -1449,7 +1546,7 @@ tap('#next',function(){SFX.init();next();});
 tap('#prev',function(){SFX.init();prev();});
 tap('#startBtn',function(){start();});
 tap('#bVoice',function(){
-  if(!TTS.ok)return;
+  if(!TTS.ok&&!CLIP.ok)return;
   TTS.on=!TTS.on;this.classList.toggle('off',!TTS.on);TTS.stop();
   /* 重新播当前这一句：打开就读出来，关掉就按阅读时间等待 */
   if(R&&R.my===token&&R.text)narrate(R.text,R.say,R.my);
@@ -1464,7 +1561,7 @@ tap('#bHome',function(){goCover();});
 tap('#againBtn',function(){SFX.init();show(0,0);});
 tap('#homeBtn2',function(){goCover();});
 tap('#quizAgain',function(){SFX.init();quiz.score=[0,0,0,0];enterStep(0);});
-if(!TTS.ok){var bv=$('#bVoice');bv.classList.add('off');bv.title='这个浏览器不支持朗读';TTS.on=false;}
+if(!TTS.ok&&!CLIP.ok){var bv=$('#bVoice');bv.classList.add('off');bv.title='这个浏览器不支持朗读';TTS.on=false;}
 /* iPad 上双指缩放会把画面弄乱，关掉 */
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
 /* 放在网上时：打开过一次就存到本机，没网也能看 */
@@ -1474,7 +1571,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
 /* 不支持全屏的设备（比如 iPhone）就不显示全屏按钮 */
 if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled))$('#bFull').style.display='none';
 /* 任何一次点击都顺便唤醒声音（平板上必须由点击来开启声音） */
-stage.addEventListener('touchend',function(){SFX.init();if(cur>=0)TTS.unlock();},{passive:true});
+stage.addEventListener('touchend',function(){SFX.init();if(cur<0)CLIP.unlock();else TTS.unlock();},{passive:true});
 
 document.addEventListener('keydown',function(e){
   var k=e.key;
@@ -1513,15 +1610,26 @@ DATA.forEach(function(S,i){
   b.addEventListener('click',function(){SFX.init();show(i,0);this.blur();});
   $('#dots').appendChild(b);
 });
+if(DEBUG||/listen/.test(location.hash))window.__kepuState=function(){return {scene:cur,step:stepIdx,auto:auto,clips:CLIP.stats,talking:stage.classList.contains('talking'),sub:$('#subtext').textContent};};
 var m=location.hash.match(/s=(\d+)-(\d+)/);
 if(m){
-  setAuto(false);
+  setAuto(/listen/.test(location.hash));
   var si=Math.max(0,Math.min(DATA.length-1,+m[1]-1));
   show(si,Math.max(0,Math.min(DATA[si].steps.length-1,+m[2]-1)));
 }
 if(DEBUG){
   var ed=$('#err');if(ed.textContent)ed.style.display='block';
   /* 调试截图用：把进行中的有限动画直接跳到结束状态 */
+  /* 列出所有要朗读的句子，给 tools/collect-speech.mjs 生成录音用（#speechlist&debug） */
+  if(/speechlist/.test(location.hash)){
+    var all=[],add=function(s){s=cleanSay(s);if(s&&all.indexOf(s)<0)all.push(s);};
+    DATA.forEach(function(S){S.steps.forEach(function(st){if(st.text!==resultText)add(sayOf(st));});});
+    QUIZ.forEach(function(q){add(q.ok);q.no.forEach(function(m){if(m)add(m);});});
+    var keep=quiz.score.slice();
+    [0,1,2,3,4].forEach(function(n){quiz.score=[0,1,2,3].map(function(k){return k<n?1:0;});add(resultText());});
+    quiz.score=keep;
+    var pre=document.createElement('pre');pre.id='speechlist';pre.textContent=JSON.stringify(all);document.body.appendChild(pre);
+  }
   /* 自动走一遍所有步骤，检查有没有脚本错误（#autotest&debug） */
   if(/autotest/.test(location.hash)){
     TTS.on=false;setAuto(false);
@@ -1529,7 +1637,7 @@ if(DEBUG){
     show(0,0);
     iv=setInterval(function(){
       if(entering)return;
-      if(cur<0){clearInterval(iv);ed.textContent+='AUTOTEST DONE visited='+visited+'\n';ed.style.display='block';return;}
+      if(cur<0){clearInterval(iv);ed.textContent+='AUTOTEST DONE visited='+visited+' clips='+JSON.stringify(CLIP.stats)+' manifest='+Object.keys(CLIP.map()).length+'\n';ed.style.display='block';return;}
       visited++;
       if(DATA[cur].id==='sc-quiz'&&stepIdx<4&&!quiz.done){$$('#sc-quiz .opt')[QUIZ[stepIdx].a].click();return;}
       next();
